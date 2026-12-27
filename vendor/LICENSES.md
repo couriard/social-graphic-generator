@@ -1,6 +1,6 @@
 # Licences for the Bundled Libraries
 
-The MIT licence in the main folder covers this app's own code. The libraries in
+The PolyForm Noncommercial licence in the main folder covers this app's own code. The libraries in
 `vendor/` keep their own licences:
 
 | Library | Licence | Copyright |

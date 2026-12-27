@@ -70,5 +70,7 @@ for the YouTube thumbnail size, so other sizes need the layers rearranged.
 
 ## Licence
 
-[MIT](LICENSE) for the app. The bundled libraries keep their own licences, listed
+[PolyForm Noncommercial 1.0.0](LICENSE). You can use, change and share this for free, but you can't sell it or use it to make money. Want to use it commercially? Get in touch through GitHub.
+
+The bundled libraries keep their own licences, listed
 in [vendor/LICENSES.md](vendor/LICENSES.md).
