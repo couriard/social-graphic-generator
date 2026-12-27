@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "id": "fernway",
+  "name": "Fernway",
+  "displayName": "Fernway Plants (made up)",
+  "description": "A made-up plant shop, used as the example brand",
+  "stylesheet": "brand.css",
+  "palette": {
+    "pageBackground": "#FBF6EA",
+    "surface": "#FFFFFF",
+    "border": "#DCE5D6",
+    "textPrimary": "#1F4D3A",
+    "textSecondary": "#4C6B5B",
+    "textMuted": "#6F8578",
+    "accent": "#D9703B",
+    "accentAlt": "#2F6B4F"
+  },
+  "fonts": {
+    "primary": {
+      "family": "Inter",
+      "fallback": "-apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+      "source": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"
+    }
+  },
+  "logos": [
+    {
+      "id": "fern",
+      "label": "Fern",
+      "file": "logos/fern.svg"
+    },
+    {
+      "id": "cactus",
+      "label": "Cactus",
+      "file": "logos/cactus.svg"
+    },
+    {
+      "id": "monstera",
+      "label": "Monstera",
+      "file": "logos/monstera.svg"
+    },
+    {
+      "id": "tulip",
+      "label": "Tulip",
+      "file": "logos/tulip.svg"
+    },
+    {
+      "id": "sprout",
+      "label": "Sprout",
+      "file": "logos/sprout.svg"
+    }
+  ],
+  "library": {
+    "image": [
+      {
+        "id": "bg-cream",
+        "name": "Cream",
+        "role": "background",
+        "kind": "colour",
+        "value": "#FBF6EA"
+      },
+      {
+        "id": "bg-hills",
+        "name": "Hills",
+        "role": "background",
+        "kind": "image",
+        "file": "assets/background-hills.svg"
+      },
+      {
+        "id": "bg-greenhouse",
+        "name": "Greenhouse",
+        "role": "background",
+        "kind": "gradient",
+        "gradient": {
+          "style": "linear",
+          "angle": 160,
+          "from": "#2F6B4F",
+          "to": "#8DB596"
+        }
+      },
+      {
+        "id": "overlay-leaves",
+        "name": "Leaves",
+        "role": "overlay",
+        "file": "assets/overlay-leaves.svg"
+      },
+      {
+        "id": "overlay-dots",
+        "name": "Dots",
+        "role": "overlay",
+        "file": "assets/overlay-dots.svg"
+      },
+      {
+        "id": "header-default",
+        "name": "Spring sale title",
+        "role": "header",
+        "file": "assets/header.png"
+      },
+      {
+        "id": "footer-default",
+        "name": "Footer bar",
+        "role": "footer",
+        "file": "assets/footer.png"
+      }
+    ],
+    "components": [
+      {
+        "id": "deal-card-strip",
+        "name": "Deal card (single strip)",
+        "file": "components/deal-card.html",
+        "width": 1160,
+        "height": 210,
+        "position": {
+          "x": 60,
+          "y": 326
+        },
+        "fields": [
+          {
+            "id": "token",
+            "label": "Plant",
+            "type": "select",
+            "selector": "#logo",
+            "optionsFrom": "logos",
+            "value": "fern"
+          },
+          {
+            "id": "deal-id",
+            "label": "Item no.",
+            "type": "text",
+            "selector": "#deal-id",
+            "value": "#1042"
+          },
+          {
+            "id": "discount",
+            "label": "Discount %",
+            "type": "text",
+            "selector": "#discount",
+            "value": "30"
+          },
+          {
+            "id": "locked",
+            "label": "In stock",
+            "type": "text",
+            "selector": "#locked",
+            "value": "48"
+          },
+          {
+            "id": "price",
+            "label": "Price",
+            "type": "text",
+            "selector": "#price",
+            "value": "14.50"
+          }
+        ]
+      },
+      {
+        "id": "deal-card-grid",
+        "name": "Deal cards (2 x 2 grid)",
+        "file": "components/deal-card-grid.html",
+        "width": 1160,
+        "height": 297,
+        "position": {
+          "x": 60,
+          "y": 282
+        },
+        "fields": []
+      }
+    ]
+  },
+  "textStyles": [
+    {
+      "id": "headline",
+      "name": "Headline",
+      "fontRole": "primary",
+      "size": 58,
+      "weight": 800,
+      "colourRole": "textPrimary",
+      "letterSpacing": "-2px",
+      "lineHeight": 1.0
+    },
+    {
+      "id": "label",
+      "name": "Label",
+      "fontRole": "primary",
+      "size": 13,
+      "weight": 700,
+      "colourRole": "textMuted",
+      "letterSpacing": "0.08em",
+      "transform": "uppercase"
+    }
+  ],
+  "templates": [
+    {
+      "id": "spring-sale-4",
+      "name": "Spring sale x4",
+      "title": "Fernway: Spring sale",
+      "exportPrefix": "fernway-spring-sale",
+      "canvas": {
+        "platformId": "youtube",
+        "typeName": "Thumbnail",
+        "width": 1280,
+        "height": 720
+      },
+      "layers": [
+        {
+          "id": "footer",
+          "type": "static",
+          "name": "Footer",
+          "section": "footers",
+          "asset": "footer-default"
+        },
+        {
+          "id": "video",
+          "type": "video",
+          "name": "Video",
+          "props": {}
+        },
+        {
+          "id": "cards2",
+          "type": "html",
+          "name": "AI Cards",
+          "visible": false,
+          "component": "deal-card-strip"
+        },
+        {
+          "id": "cards",
+          "type": "html",
+          "name": "Cards",
+          "component": "deal-card-grid",
+          "props": {
+            "labels": {
+              "item": "Plant",
+              "id": "Item no.",
+              "discount": "Discount",
+              "locked": "In stock",
+              "price": "Price",
+              "currency": "£"
+            },
+            "cards": [
+              {
+                "token": "fern",
+                "id": "1042",
+                "discount": "30",
+                "locked": "48",
+                "price": "14.50"
+              },
+              {
+                "token": "cactus",
+                "id": "1187",
+                "discount": "25",
+                "locked": "112",
+                "price": "6.75"
+              },
+              {
+                "token": "monstera",
+                "id": "1093",
+                "discount": "40",
+                "locked": "19",
+                "price": "32.00"
+              },
+              {
+                "token": "tulip",
+                "id": "1210",
+                "discount": "20",
+                "locked": "260",
+                "price": "4.20"
+              }
+            ]
+          }
+        },
+        {
+          "id": "header",
+          "type": "static",
+          "name": "Header",
+          "section": "headers",
+          "asset": "header-default"
+        },
+        {
+          "id": "overlay",
+          "type": "static",
+          "name": "Overlay",
+          "section": "overlays",
+          "asset": "overlay-leaves"
+        },
+        {
+          "id": "background",
+          "type": "colour",
+          "name": "Background",
+          "section": "backgrounds",
+          "asset": "bg-cream"
+        }
+      ]
+    }
+  ],
+  "ai": {
+    "brandLine": "Fernway Plants, a friendly made-up plant shop"
+  }
+}

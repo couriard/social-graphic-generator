@@ -1,0 +1,309 @@
+    /* ── LEFT PANEL (Layers) ── */
+    .layer-panel {
+      width: 260px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .layers-section-label {
+      padding: 18px 18px 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .layers-section-label > span {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    /* Same bold primary treatment as the top-bar Export button (css/base.css
+       .top-bar-btn) so every "+ add" affordance in the app reads as the one
+       loud action in its area. */
+    .btn-add-layer {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(135deg, var(--accent-solid) 0%, var(--accent-solid-dark) 100%);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.35);
+      transition: filter 0.12s, box-shadow 0.12s;
+      flex-shrink: 0;
+    }
+    .btn-add-layer:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.5); }
+    .btn-add-layer svg { width: 11px; height: 11px; }
+
+    .layer-add-menu {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 18px;
+      right: 18px;
+      background: var(--bg-menu);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-1);
+      z-index: 200;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+      /* The brand section can be long — cap height and scroll inside the menu. */
+      max-height: min(60vh, 520px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* Section headers inside the add-layer menu ("From your brand" / "Blank layers"). */
+    .layer-menu-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 10px 5px;
+    }
+    .layer-menu-section-label--blank {
+      border-top: 1px solid var(--border-subtle);
+      margin-top: var(--space-1);
+    }
+
+    /* "From your brand" list. */
+    .brand-add-section { display: flex; flex-direction: column; }
+    .brand-add-group-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-disabled);
+      padding: 6px 10px 3px;
+    }
+    .brand-add-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .brand-add-item:hover,
+    .brand-add-item:focus-visible {
+      background: var(--border-subtle);
+      outline: none;
+    }
+    .brand-add-thumb {
+      width: 40px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+    .brand-add-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-add-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .brand-add-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-add-item:hover .brand-add-name,
+    .brand-add-item:focus-visible .brand-add-name { color: #fff; }
+    .brand-add-sub {
+      font-size: 10px;
+      color: var(--text-disabled);
+    }
+
+    /* Empty brand state inside the menu. */
+    .brand-add-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 16px 14px 12px;
+    }
+    .brand-add-empty svg { width: 30px; height: 30px; color: var(--text-disabled); }
+    .brand-add-empty-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .brand-add-empty-sub { font-size: 11px; line-height: 1.4; color: var(--text-muted); }
+    .brand-add-empty-btn {
+      margin-top: 2px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      background: rgba(var(--accent-rgb), 0.15);
+      color: var(--accent-strong);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .brand-add-empty-btn:hover { background: rgba(var(--accent-rgb), 0.28); color: #fff; }
+    .layer-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0;
+      text-transform: none;
+      transition: background 0.1s, color 0.1s;
+    }
+    .layer-menu-item:hover { background: var(--border-subtle); color: #fff; }
+    .layer-menu-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .layer-menu-icon svg { width: 14px; height: 14px; }
+
+    .layer-list {
+      list-style: none;
+      padding: 4px 10px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-y: auto;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 9px 10px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      position: relative;
+    }
+
+    .layer-item {
+      will-change: transform;
+    }
+
+    .layer-item:hover {
+      background: var(--surface-2);
+      color: var(--text-primary);
+    }
+
+    .layer-item.active {
+      background: rgba(var(--accent-rgb), 0.12);
+      color: #fff;
+      border-color: rgba(var(--accent-rgb), 0.25);
+    }
+
+    .layer-item.drag-over {
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: rgba(var(--accent-rgb), 0.5);
+    }
+
+    .layer-item.dragging { opacity: 0.35; }
+
+    /* Layer item — pointer by default, grab only on the icon handle */
+    .layer-item { cursor: pointer; }
+    .layer-icon { cursor: grab; }
+    .layer-icon:active { cursor: grabbing; }
+
+    /* Layer type icon */
+    .layer-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--space-2);
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.1s;
+    }
+    /* Tailwind 400-level palette: emerald / sky / amber (layer-type identity
+       colours — categorical, kept separate from the danger/success tokens) */
+    .layer-icon.icon-static        { background: rgba(var(--cat-static-rgb),0.14);  color: rgba(var(--cat-static-rgb),0.9);  }
+    .layer-icon.icon-html          { background: rgba(var(--cat-html-rgb),0.14);  color: rgba(var(--cat-html-rgb),0.9);  }
+    .layer-menu-icon.icon-static   { background: rgba(var(--cat-static-rgb),0.14);  color: rgba(var(--cat-static-rgb),0.9);  }
+    .layer-menu-icon.icon-html     { background: rgba(var(--cat-html-rgb),0.14);  color: rgba(var(--cat-html-rgb),0.9);  }
+    .layer-icon svg { width: 16px; height: 16px; }
+
+    /* Layer name + badge stacked */
+    .layer-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .layer-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1;
+    }
+
+    .layer-name.renaming {
+      outline: 1px solid rgba(var(--accent-rgb), 0.55);
+      border-radius: 3px;
+      padding: 0 4px;
+      cursor: text;
+      overflow: visible;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Type badge */
+    .layer-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      align-self: flex-start;
+      line-height: 1.5;
+    }
+
+    /* Layer-type identity colours — categorical, not semantic status tokens */
+    .badge-static  { background: rgba(var(--cat-static-rgb),0.12);  color: rgba(var(--cat-static-rgb),0.9);  }
+    .badge-html    { background: rgba(var(--cat-html-rgb),0.14);  color: rgba(var(--cat-html-rgb),0.9);  }
+    .badge-colour  { background: rgba(var(--cat-colour-rgb),0.12);  color: rgba(var(--cat-colour-rgb),0.9);  }
+
+    .layer-icon.icon-colour      { background: rgba(var(--cat-colour-rgb),0.14); color: rgba(var(--cat-colour-rgb),0.9); }
+    .layer-menu-icon.icon-colour { background: rgba(var(--cat-colour-rgb),0.14); color: rgba(var(--cat-colour-rgb),0.9); }
+    .badge-video                 { background: rgba(var(--cat-video-rgb),0.12); color: rgba(var(--cat-video-rgb),0.9); }
+    .layer-icon.icon-video       { background: rgba(var(--cat-video-rgb),0.14); color: rgba(var(--cat-video-rgb),0.9); }
+    .layer-menu-icon.icon-video  { background: rgba(var(--cat-video-rgb),0.14); color: rgba(var(--cat-video-rgb),0.9); }
+    .badge-text                  { background: rgba(var(--cat-text-rgb),0.14); color: rgba(var(--cat-text-rgb),0.95); }
+    .layer-icon.icon-text        { background: rgba(var(--cat-text-rgb),0.14); color: rgba(var(--cat-text-rgb),0.95); }
+    .layer-menu-icon.icon-text   { background: rgba(var(--cat-text-rgb),0.14); color: rgba(var(--cat-text-rgb),0.95); }
+

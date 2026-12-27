@@ -1,0 +1,514 @@
+/* ── BRAND MANAGER ──
+   A large modal for viewing/switching brands and browsing the active brand's
+   library. Reuses .modal-overlay (options-panel.css) for the backdrop; the panel
+   is its own wider, taller class. Built entirely from design tokens (tokens.css)
+   so it reads as native app chrome, matching the Settings panel precedent. */
+
+.bm-overlay { z-index: 1100; }
+
+/* The shared delete-confirm dialog (#confirmModal, styled in
+   options-panel.css at z-index 1000) must render ABOVE the Brand Manager —
+   otherwise a delete confirmation triggered from inside this modal (every
+   tile type now offers delete, not just Image — see _tileActionsHTML in
+   brand-manager.js) opens invisibly behind it. Pre-existing gap (the
+   Image tab's delete had the same issue before this hover-delete pass);
+   fixed here, scoped by id, so it doesn't touch options-panel.css or affect
+   the confirm dialog's stacking anywhere else it's used. */
+#confirmModal { z-index: 1150; }
+
+/* The vendored jsfontpicker's own dialog ("Add font" in the
+   Fonts tab) renders as siblings of <body> at its own fixed z-index (1054/
+   1055 in vendor/jsfontpicker@a7b91f0/fontpicker.min.css) — below the Brand
+   Manager overlay (1100), same class of gap as #confirmModal above, same fix:
+   push it above every other layer in this modal so it opens visibly on top. */
+.fpb__backdrop { z-index: 1170; }
+.fpb__modal { z-index: 1171; }
+
+.bm-panel {
+  background: var(--bg-modal);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  width: min(920px, 92vw);
+  height: min(680px, 88vh);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+/* ── Header: title + brand switcher + close ── */
+.bm-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.bm-header-left { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+
+/* Compact brand identity, next to the switcher (was the Overview tab's block).
+   Name + optional description in one line each; description truncates rather
+   than wrapping so the header never grows tall. */
+.bm-identity { display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 320px; }
+.bm-identity-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-identity-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-switcher { display: flex; flex-direction: column; gap: var(--space-1); }
+.bm-switcher-row { display: flex; align-items: center; gap: var(--space-2); }
+/* Wrapper exists so the caret icon can be positioned reliably inside the
+   select's own box (background-image on the select itself, per the existing
+   options-panel.css select convention — see that file's `select` rule). No
+   "Active brand" label and no ACTIVE badge: the selected option already
+   states the active brand, and every brand in this switcher is by definition
+   the one currently active once chosen. */
+.bm-select-wrap { position: relative; display: inline-flex; }
+.bm-select {
+  height: 30px;
+  padding: 0 28px 0 var(--space-3);
+  min-width: 140px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+}
+.bm-select:hover { border-color: rgba(var(--accent-rgb), 0.4); }
+.bm-select:focus { outline: none; border-color: rgba(var(--accent-rgb), 0.6); }
+
+.bm-close {
+  width: 28px; height: 28px;
+  border: none;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s, color 0.12s;
+  flex-shrink: 0;
+}
+.bm-close:hover { background: var(--surface-4); color: #fff; }
+.bm-close svg { width: 15px; height: 15px; }
+
+/* ── Tabs ── */
+.bm-tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-6) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.bm-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.bm-tab:hover { color: var(--text-primary); }
+.bm-tab.active {
+  color: #fff;
+  border-bottom-color: var(--accent);
+}
+
+/* ── Body (scrolls) ── */
+.bm-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+}
+
+.bm-footer-note code {
+  font-family: monospace;
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.bm-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.bm-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── Fonts tab: brand font specimens + text-style cards ── */
+.bm-fonts-tab { display: flex; flex-direction: column; gap: var(--space-8); }
+
+/* ── Extras tab: asset groups (Logos is the first, built-in group; every
+   group after it is a user-created Extras group — js/brand.js
+   addExtrasGroup) ── */
+.bm-extras { display: flex; flex-direction: column; gap: var(--space-8); }
+.bm-extras-toolbar { margin-bottom: var(--space-2); }
+
+/* Section header row: title + (for user-created groups only) hover-revealed
+   rename/delete-group icons. Reuses .bm-tile-action/.bm-tile-action-danger
+   (the same buttons _tileActionsHTML uses for every tile) so group-level
+   management reads as the same hygiene pattern as item-level management,
+   just anchored to a text header instead of floating over a thumbnail. */
+.bm-section-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+.bm-section-actions {
+  display: flex; gap: var(--space-1);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.bm-extras-section:hover .bm-section-actions { opacity: 1; }
+
+.bm-font-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.bm-font-row {
+  display: flex; align-items: center; gap: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+}
+.bm-font-role {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); min-width: 70px;
+}
+.bm-font-sample { font-size: 18px; color: var(--text-primary); flex: 1; }
+
+/* Added-font row: same look as a brand-font specimen row,
+   plus hover rename/delete actions (reuses .bm-tile-actions/.bm-tile-action,
+   same as every other tile type — see the shared comment above them). */
+.bm-font-row-added { position: relative; padding-right: 68px; }
+.bm-font-row-added .bm-tile-actions {
+  position: absolute; top: 50%; right: var(--space-3); transform: translateY(-50%);
+}
+
+.bm-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-4);
+}
+.bm-logo-tile {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-3);
+  transition: border-color 0.12s, background 0.12s;
+}
+.bm-logo-tile:hover { border-color: var(--border-default); background: var(--surface-2); }
+/* Wraps the logo image so the hover rename/delete actions (.bm-tile-actions,
+   shared with every other tile type — see .bm-tile-thumb below) can position
+   themselves relative to it. Bumped from 44px (the 24px action buttons all but covered the old thumb) to 56px,
+   with matching grid/padding room around it. */
+.bm-logo-thumb { position: relative; width: 56px; height: 56px; }
+.bm-logo-thumb img { width: 56px; height: 56px; object-fit: contain; }
+.bm-logo-label { font-size: 10px; color: var(--text-secondary); text-align: center; word-break: break-word; }
+.bm-rename-input.bm-logo-label { font-size: 10px; text-align: center; }
+
+/* ── Colour tab: Palette group + Colour templates group ── */
+.bm-colour-tab { display: flex; flex-direction: column; gap: var(--space-8); }
+
+/* Palette tile + its tint/shade scale. The tile itself is a
+   real <button> (not a decorative div) — clicking it, or any step in the
+   strip below, applies that colour to the selected canvas layer via
+   js/colour-layer.js applyColourTemplateToLayer. */
+.bm-palette-with-scale { display: flex; flex-direction: column; gap: var(--space-2); }
+.bm-tile-clickable {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+.bm-tile-clickable:hover { border-color: rgba(var(--accent-rgb), 0.4); background: var(--surface-2); }
+.bm-tile-clickable:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.6); outline-offset: 1px; }
+.bm-scale-row {
+  display: flex;
+  gap: 3px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.bm-scale-swatch {
+  flex: 1;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.bm-scale-swatch:hover { transform: scaleY(1.15); }
+.bm-scale-swatch:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.6); outline-offset: 1px; }
+
+/* ── Library grids (backgrounds / overlays / headers / footers / components / text) ── */
+.bm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-4);
+}
+.bm-grid-text { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+
+.bm-tile {
+  position: relative;
+  display: flex; flex-direction: column; gap: var(--space-2);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  transition: border-color 0.12s, background 0.12s;
+}
+.bm-tile:hover { border-color: var(--border-default); background: var(--surface-2); }
+
+.bm-tile-thumb {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: center;
+}
+.bm-tile-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bm-thumb-fill { width: 100%; height: 100%; }
+.bm-thumb-empty { background: var(--surface-3); }
+.bm-thumb-component { display: flex; align-items: center; justify-content: center; color: var(--cat-html-rgb); }
+.bm-thumb-component svg { width: 32px; height: 32px; stroke: rgba(var(--cat-html-rgb), 0.9); }
+.bm-thumb-video { display: flex; align-items: center; justify-content: center; }
+.bm-thumb-video svg { width: 32px; height: 32px; stroke: var(--text-muted); }
+
+.bm-tile-name { font-size: 12px; font-weight: 600; color: var(--text-primary); padding: 0 var(--space-1); }
+.bm-tile-sub { font-size: 11px; color: var(--text-muted); padding: 0 var(--space-1); }
+.bm-tile-font { color: var(--text-secondary); font-weight: 600; }
+
+/* Text-style preview tile. Relatively positioned so its hover rename/delete
+   actions (.bm-tile-actions, shared with every other tile type) can anchor
+   to it the same way .bm-tile-thumb does for image/colour/video/html tiles. */
+.bm-text-tile { align-items: stretch; }
+.bm-text-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; line-height: 1;
+  overflow: hidden;
+}
+
+/* ── Empty states ──
+   Every tab's empty state renders through the shared component
+   (css/empty-state.css, js/empty-state.js) via an .es-mount placeholder —
+   see _emptyStateHTML in js/brand-manager.js. No brand-manager-local empty
+   state style lives here any more. */
+
+/* ── HTML tab: live component preview ──
+   The tile's thumb wrapper (16:9, same box every other tile type uses)
+   clips a full-size sandboxed iframe that's scaled down to fit — see
+   _mountComponentPreview in js/brand-manager.js. */
+.bm-html-preview { position: relative; }
+.bm-html-preview-frame {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: top left;
+  border: 0;
+  pointer-events: none;
+  background: #fff;
+}
+
+/* ── Footer: persistence note + Export brand ── */
+.bm-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.bm-footer-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; max-width: 640px; }
+.bm-footer-note strong { color: var(--text-secondary); }
+.bm-export-btn {
+  height: 32px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.15);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s;
+  flex-shrink: 0;
+}
+.bm-export-btn:hover { background: rgba(var(--accent-rgb), 0.3); }
+
+/* ── Managed library tab: upload toolbar ── */
+.bm-tab-toolbar {
+  display: flex; align-items: center; gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.bm-upload-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.15);
+  color: #fff;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.bm-upload-btn:hover { background: rgba(var(--accent-rgb), 0.3); }
+.bm-upload-btn svg { width: 15px; height: 15px; }
+.bm-tab-hint { font-size: 11px; color: var(--text-muted); }
+
+/* ── Per-tile management actions (hover-revealed) ──
+   Shared by every tile type: image/colour/video/html tiles anchor via
+   .bm-tile-thumb, the text-style tile via .bm-text-preview, and the Extras
+   logo tile via .bm-logo-thumb (all `position: relative`). Revealed on hover
+   of the tile's outer container (.bm-tile or .bm-logo-tile). */
+.bm-tile-thumb { position: relative; }
+.bm-tile-actions {
+  position: absolute; top: var(--space-1); right: var(--space-1);
+  display: flex; gap: var(--space-1);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.bm-tile:hover .bm-tile-actions,
+.bm-logo-tile:hover .bm-tile-actions,
+.bm-font-row-added:hover .bm-tile-actions { opacity: 1; }
+.bm-tile-action {
+  width: 24px; height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s;
+}
+.bm-tile-action:hover { background: rgba(0, 0, 0, 0.85); }
+.bm-tile-action svg { width: 13px; height: 13px; }
+.bm-tile-action-danger:hover { background: var(--danger); }
+
+/* Inline rename input (replaces the tile name label) */
+.bm-rename-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-3);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  outline: none;
+}
+
+/* ── Click-to-enlarge preview ── */
+.bm-preview-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: none;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: var(--space-4);
+  z-index: 1200;
+  cursor: zoom-out;
+  padding: var(--space-8);
+}
+.bm-preview-overlay img {
+  max-width: 90vw; max-height: 80vh;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  object-fit: contain;
+}
+.bm-preview-caption { color: var(--text-secondary); font-size: 13px; }
+
+/* ── Layer variant picker: "Save to library" promote button ──
+   The picker markup (options-panel.css) shows this action only on session
+   uploads (blob src). Library-backed variants can't be re-promoted. */
+.variant-thumb .promote-btn { display: none; }
+.variant-thumb.is-session-upload .promote-btn { display: flex; }
+
+/* ── Extras: "Add group" modal ──
+   Reuses the shared .modal-overlay/.modal/.modal-title/.modal-btns/.modal-btn
+   shell (options-panel.css) and .modal-btn.primary (template-picker.css) —
+   only the form-field styling below is new. Sits above both the Brand Manager
+   panel (.bm-overlay, z-index 1100) and its nested delete-confirm dialog
+   (#confirmModal, z-index 1150), same reasoning as that existing override. */
+.bm-add-group-overlay { z-index: 1160; }
+.bm-add-group-modal { text-align: left; width: 340px; gap: var(--space-3); }
+.bm-add-group-modal .modal-title { text-align: left; }
+
+.bm-form-label {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  font-size: 11px; font-weight: 600; color: var(--text-secondary);
+}
+.bm-form-input, .bm-form-textarea {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.12s, background 0.12s;
+}
+.bm-form-input:focus, .bm-form-textarea:focus {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--surface-2);
+}
+.bm-form-textarea { resize: vertical; min-height: 56px; }
+.bm-form-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; margin-top: -4px; }
+.bm-form-file { font-size: 11px; color: var(--text-secondary); }
+
+/* ── Top-bar Brand button ── */
+.brand-btn {
+  height: 30px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  letter-spacing: 0.02em;
+  transition: background 0.12s, border-color 0.12s;
+}
+.brand-btn:hover { background: var(--surface-4); border-color: rgba(var(--accent-rgb), 0.4); }
+.brand-btn svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.8; }
+.brand-btn-name { font-weight: 700; color: var(--text-primary); }

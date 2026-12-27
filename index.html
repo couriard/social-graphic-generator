@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Graphic Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Recommended by jsfontpicker (vendored below) so its live font previews
+       and any newly-added Google Font load with minimal latency. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- The active brand's font stylesheet(s) are injected at runtime from the
+       brand manifest (fonts[].source) by js/brand.js — not hardcoded here. -->
+  <!-- Google Fonts browser for the Brand Manager's Fonts tab:
+       jsfontpicker, vendored locally, IIFE bundle (window.FontPicker) — see
+       js/brand-manager.js and vendor/README.md. License: MIT. -->
+  <link rel="stylesheet" href="vendor/jsfontpicker@a7b91f0/fontpicker.min.css">
+  <script src="vendor/jsfontpicker@a7b91f0/fontpicker.iife.min.js"></script>
+  <!-- PNG export library, vendored locally (modern-screenshot@4.4.30) so no
+       unverified third-party script can run with page access to the stored API
+       keys, and so export works offline. SHA-384 of this file matches the
+       jsdelivr-published dist for the pinned version. To update: re-download
+       the exact version into vendor/ and re-verify the hash. -->
+  <script src="vendor/modern-screenshot@4.4.30/index.js"></script>
+  <!-- Particle-overlay Effect layer: tsParticles slim engine,
+       vendored locally, plain global script (window.tsParticles) — see
+       js/effect-layer.js and vendor/README.md. Pinned to the 2.x line
+       deliberately (not the newer 3.x/@tsparticles/slim line): 3.x's engine
+       renders via OffscreenCanvas + a worker, which produced a blank canvas
+       (nothing painted, confirmed empty in both a screenshot and a pixel
+       readback) in testing here — 2.x renders synchronously on the main
+       thread, which the export pipeline's per-frame canvas sampling also
+       needs to be able to read reliably. License: MIT. -->
+  <script src="vendor/tsparticles-slim@2.9.3/tsparticles.slim.bundle.min.js"></script>
+  <!-- Lottie Sticker layer: lottie-web, canvas-renderer-only
+       build, vendored locally, plain global script (window.lottie) — see
+       js/sticker-layer.js and vendor/README.md. License: MIT. -->
+  <script src="vendor/lottie-web@5.13.0/lottie_canvas.min.js"></script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layers-panel.css">
+  <link rel="stylesheet" href="css/colour-layer.css">
+  <link rel="stylesheet" href="css/text-layer.css">
+  <link rel="stylesheet" href="css/canvas.css">
+  <link rel="stylesheet" href="css/video-layer.css">
+  <link rel="stylesheet" href="css/effect-layer.css">
+  <link rel="stylesheet" href="css/sticker-layer.css">
+  <link rel="stylesheet" href="css/audio-layer.css">
+  <!-- The active brand's content stylesheet (such as brand.css) is injected at
+       runtime from the brand manifest (stylesheet) by js/brand.js. -->
+  <link rel="stylesheet" href="css/ai-html-layer.css">
+  <link rel="stylesheet" href="css/options-panel.css">
+  <link rel="stylesheet" href="css/empty-state.css">
+  <link rel="stylesheet" href="css/template-picker.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/brand-manager.css">
+  <link rel="stylesheet" href="css/toast.css">
+  <link rel="stylesheet" href="css/project-library.css">
+  <link rel="stylesheet" href="css/a11y.css">
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div class="top-bar">
+  <!-- Platform selector -->
+  <div class="plat-sel" id="platSel">
+    <button class="plat-btn" id="platBtn" onclick="togglePlatMenu(event)">
+      <span class="plat-btn-icon" id="platBtnIcon"></span>
+      <span class="plat-btn-name" id="platBtnName">YouTube</span>
+      <svg class="plat-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="plat-menu" id="platMenu" style="display:none"></div>
+  </div>
+
+  <div class="top-bar-sep"></div>
+
+  <!-- Post type selector -->
+  <div class="plat-sel" id="typeSel">
+    <button class="plat-btn type-btn" id="typeBtn" onclick="toggleTypeMenu(event)">
+      <span class="type-btn-name" id="typeBtnName">Thumbnail</span>
+      <span class="type-btn-dims" id="typeBtnDims">1280 × 720</span>
+      <svg class="plat-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="plat-menu" id="typeMenu" style="display:none"></div>
+  </div>
+  <!-- Title text is seeded from the active brand's template at startup (seedBrandDOM). -->
+  <span class="top-bar-title" id="topBarTitle" onclick="startTitleEdit()" title="Click to rename"></span>
+  <div class="top-bar-right">
+    <!-- Brand Manager entry point (js/brand-manager.js). Shows the active brand
+         name; opens the Brand Manager modal. -->
+    <button class="brand-btn" id="brandBtn" title="Brand Manager" aria-label="Open Brand Manager">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.068.157 2.148.279 3.238.364.466.037.893.281 1.153.671L12 21l2.652-3.978c.26-.39.687-.634 1.153-.67 1.09-.086 2.17-.208 3.238-.365 1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+      </svg>
+      <span class="brand-btn-name" id="brandBtnName"></span>
+    </button>
+    <button class="top-bar-btn top-bar-btn-icon" onclick="openSettings()" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28z"/>
+        <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+    </button>
+    <button class="top-bar-btn top-bar-btn-icon" onclick="openNewProject()" title="New project" aria-label="New project">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v6m3-3H9m3 9a9 9 0 100-18 9 9 0 000 18z"/>
+      </svg>
+    </button>
+    <button class="top-bar-btn top-bar-btn-icon" onclick="openProjectLibrary()" title="Your projects" aria-label="Open your projects library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+      </svg>
+    </button>
+    <button class="top-bar-btn top-bar-btn-icon" onclick="saveProjectFile()" title="Save project to file" aria-label="Save project">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75h-1.5m-9 0h9m-9 0v4.5h9v-4.5M12 12.75a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z"/>
+      </svg>
+    </button>
+    <input type="file" id="openProjectInput" accept="application/json,.json" style="display:none" onchange="handleProjectFile(this)">
+    <button class="top-bar-btn" onclick="exportPNG()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+      </svg>
+      Export PNG
+    </button>
+  </div>
+</div>
+
+<!-- Restore notice: shown on load when an autosave was recovered -->
+<div class="restore-notice" id="restoreNotice" style="display:none">
+  <svg class="restore-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+  <span class="restore-notice-text">Restored your last session.</span>
+  <button class="restore-notice-btn" onclick="dismissRestoreNotice();openNewProject()">New project</button>
+  <button class="restore-notice-dismiss" onclick="dismissRestoreNotice()" title="Dismiss" aria-label="Dismiss">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<!-- Persistence warning: shown when autosave/media storage fails (e.g. quota) -->
+<div class="persist-warning" id="persistWarning">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+  <span>Couldn't save your work to this browser (storage may be full). Save to a file to keep it.</span>
+</div>
+
+<div class="app-body">
+
+<!-- ── LEFT PANEL (Layers) ── -->
+<div class="panel layer-panel" id="leftPanel">
+
+  <div class="layers-section-label">
+    <span>Layers</span>
+    <button class="btn-add-layer" id="btnAddLayer" onclick="toggleLayerMenu(event)" title="Add layer" aria-label="Add layer">
+      <svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      <svg class="icon-close" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div class="layer-add-menu" id="layerAddMenu" style="display:none">
+      <div class="layer-menu-item" onclick="addLayer('colour')">
+        <span class="layer-menu-icon icon-colour">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/>
+          </svg>
+        </span>
+        Colour
+      </div>
+      <div class="layer-menu-item" onclick="addLayer('static')">
+        <span class="layer-menu-icon icon-static">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+          </svg>
+        </span>
+        Image
+      </div>
+      <div class="layer-menu-item" onclick="addLayer('video')">
+        <span class="layer-menu-icon icon-video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+          </svg>
+        </span>
+        Video
+      </div>
+      <div class="layer-menu-item" onclick="addLayer('html')">
+        <span class="layer-menu-icon icon-html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+          </svg>
+        </span>
+        HTML
+      </div>
+      <!-- Text layer type: wired in js/text-layer.js. -->
+      <div class="layer-menu-item" onclick="addLayer('text')">
+        <span class="layer-menu-icon icon-text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V5h16v2M9 5v14m-3 0h6"/>
+          </svg>
+        </span>
+        Text
+      </div>
+      <!-- Effect layer type (particle overlays): wired in js/effect-layer.js. -->
+      <div class="layer-menu-item" onclick="addLayer('effect')">
+        <span class="layer-menu-icon icon-effect">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+          </svg>
+        </span>
+        Effect
+      </div>
+      <!-- Sticker layer type (Lottie animations): wired in js/sticker-layer.js. -->
+      <div class="layer-menu-item" onclick="addLayer('sticker')">
+        <span class="layer-menu-icon icon-sticker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
+          </svg>
+        </span>
+        Sticker
+      </div>
+      <!-- Audio layer type (upload / free-music search): wired in
+           js/audio-layer.js. -->
+      <div class="layer-menu-item" onclick="addLayer('audio')">
+        <span class="layer-menu-icon icon-audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </span>
+        Audio
+      </div>
+    </div>
+  </div>
+
+  <ul class="layer-list" id="layerList">
+
+    <!-- Footer -->
+    <li class="layer-item" data-layer="footer">
+      <span class="layer-icon icon-static">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Footer</span>
+        <span class="layer-badge badge-static">Image</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'footer')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'footer')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Cards -->
+    <li class="layer-item active" data-layer="cards">
+      <span class="layer-icon icon-html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Cards</span>
+        <span class="layer-badge badge-html">HTML</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'cards')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'cards')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Cards 2 -->
+    <li class="layer-item" data-layer="cards2">
+      <span class="layer-icon icon-html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Cards 2</span>
+        <span class="layer-badge badge-html">HTML</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'cards2')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis hidden" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'cards2')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Header -->
+    <li class="layer-item" data-layer="header">
+      <span class="layer-icon icon-static">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Header</span>
+        <span class="layer-badge badge-static">Image</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'header')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'header')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Overlay -->
+    <li class="layer-item" data-layer="overlay">
+      <span class="layer-icon icon-static">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Overlay</span>
+        <span class="layer-badge badge-static">Image</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'overlay')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'overlay')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Video -->
+    <li class="layer-item" data-layer="video">
+      <span class="layer-icon icon-video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Video</span>
+        <span class="layer-badge badge-video">Video</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'video')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'video')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+    <!-- Background -->
+    <li class="layer-item" data-layer="background">
+      <span class="layer-icon icon-colour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/>
+        </svg>
+      </span>
+      <div class="layer-info">
+        <span class="layer-name">Background</span>
+        <span class="layer-badge badge-colour">Colour</span>
+      </div>
+      <div class="layer-actions">
+        <button class="layer-del" title="Delete layer" aria-label="Delete layer" onclick="openLayerDeleteModal(event,'background')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </button>
+        <button class="layer-dup" title="Duplicate layer" aria-label="Duplicate layer" onclick="duplicateLayer(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </button>
+        <button class="layer-vis" title="Toggle visibility" aria-label="Toggle visibility" onclick="toggleVis(event,'background')">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="eye-off" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+          </svg>
+        </button>
+      </div>
+    </li>
+
+  </ul>
+
+</div>
+
+<!-- Left resize handle -->
+<div class="resize-handle" id="leftResize"></div>
+
+<!-- ── CANVAS ── -->
+<div class="main" id="mainArea">
+  <div id="canvasWrap">
+  <div class="canvas-scaler" id="canvasScaler">
+    <div id="graphic">
+      <div id="canvasAllHidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+        </svg>
+        <span>No layers are visible</span>
+      </div>
+      <!-- Empty canvas (zero layers) — filled with the shared
+           empty-state component by initLayersPanel; shown/hidden by
+           updateCanvasEmptyState in js/layers-panel.js. -->
+      <div id="canvasNoLayers"></div>
+      <!-- Background colour and layer images are seeded from the active brand
+           at startup (seedBrandDOM in js/static-image-layer.js). -->
+      <div id="layerBg" style="z-index:1"></div>
+      <img id="layerOverlay" alt="" style="z-index:2">
+      <img id="layerHeader"  alt="" style="z-index:3">
+      <!-- Card markup is rendered from js/config/defaults.js by
+           js/config/render-defaults.js at startup (see app.js). -->
+      <div id="layerCards" style="z-index:4"></div>
+      <iframe id="layerCards2" style="z-index:4;visibility:hidden;border:none;display:block;"
+              scrolling="no" sandbox="allow-scripts"></iframe>
+      <img id="layerFooter" alt="" style="z-index:5">
+      <!-- No `autoplay`: videos are paused by default; the user
+           starts playback with the on-canvas play button. `muted` is the default
+           audio state even once played, until the user unmutes. -->
+      <video id="layerVideo" muted loop playsinline preload="auto" style="z-index:2;visibility:hidden;"></video>
+    </div>
+    <!-- Video playback controls (outside #graphic — not captured in export) -->
+    <div id="videoControls">
+      <button id="videoBtnPlayPause" onclick="toggleVideoPlay()" title="Play / Pause" aria-label="Play / Pause">
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button id="videoBtnMute" onclick="toggleVideoMute()" title="Mute / Unmute" aria-label="Mute / Unmute">
+        <svg class="icon-muted" viewBox="0 0 24 24" fill="currentColor"><path d="M3.63 3.63a.996.996 0 000 1.41L7.29 8.7 7 9H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h3l3.29 3.29c.63.63 1.71.18 1.71-.71v-4.17l4.18 4.18c-.49.37-1.02.68-1.6.91-.36.15-.58.53-.58.92 0 .72.73 1.18 1.39.91.8-.33 1.55-.77 2.22-1.31l1.34 1.34a.996.996 0 101.41-1.41L5.05 3.63c-.39-.39-1.02-.39-1.42 0zM19 12c0 .82-.15 1.61-.41 2.34l1.53 1.53c.56-1.17.88-2.48.88-3.87 0-3.83-2.4-7.11-5.78-8.4-.59-.23-1.22.23-1.22.86v.19c0 .38.25.71.61.85C17.18 6.54 19 9.06 19 12zm-8.71-6.29l-.17.17L12 7.76V6.41c0-.89-1.08-1.33-1.71-.7zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v1.79l2.48 2.48c.01-.08.02-.16.02-.24z"/></svg>
+        <svg class="icon-unmuted" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <!-- Volume slider: adjusts the canvas video's volume. Audio only sounds
+           once the user unmutes via the button above; muted is the default. -->
+      <input id="videoVolume" class="video-volume" type="range" min="0" max="100" value="100"
+             title="Volume" aria-label="Volume">
+    </div>
+  </div>
+  </div><!-- /#canvasWrap -->
+
+  <!-- Zoom toolbar -->
+  <div class="zoom-bar">
+    <!-- Zoom group: out / % / in -->
+    <div class="zoom-group">
+      <button class="zoom-btn" onclick="zoomOut()" title="Zoom out" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM13.5 10.5h-6"/>
+        </svg>
+      </button>
+      <span class="zoom-label" id="zoomLabel" onclick="zoom100()" title="Reset to 100%" style="cursor:pointer">–</span>
+      <button class="zoom-btn" onclick="zoomIn()" title="Zoom in" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Fit button: separate pill -->
+    <div class="zoom-group">
+      <button class="zoom-btn" onclick="zoomFit()" title="Fit to screen" aria-label="Fit to screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 9V4.5m0 0H4.5M9 4.5L3.75 9.75M15 9V4.5m0 0h4.5M15 4.5l4.5 4.5M9 15v4.5m0 0H4.5M9 19.5l-4.5-4.5M15 15v4.5m0 0h4.5m-4.5 0l4.5-4.5"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Focus/hide panels button: separate pill -->
+    <div class="zoom-group">
+      <button class="zoom-btn" id="btnTogglePanels" onclick="togglePanels()" title="Focus mode — hide panels" aria-label="Focus mode — hide panels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.75 3.75h16.5v16.5H3.75zM9 3.75v16.5M15 3.75v16.5"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Close Preview button (only visible in focus mode) -->
+    <div class="zoom-bar-close">
+      <button class="zoom-bar-close-btn" onclick="togglePanels()">Close Preview</button>
+    </div>
+  </div>
+
+</div><!-- /.main -->
+
+<!-- Right resize handle -->
+<div class="resize-handle" id="rightResize"></div>
+
+<!-- ── RIGHT PANEL (Options) ── -->
+<div class="panel options-panel" id="rightPanel">
+  <div class="panel-header">
+    <h1 class="options-title">
+      <!-- Control-panel (sliders) icon on the Options title,
+           matching the layer-row type icons' style/tokens. -->
+      <span class="options-title-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/>
+        </svg>
+      </span>
+      <span>Options</span>
+    </h1>
+    <div class="panel-header-actions">
+      <!-- Global "save current as template" bookmark. Bound to
+           the selected layer's template adapter by syncTemplateBookmark() in
+           js/template-picker.js; hidden for layers with no template support. -->
+      <button class="opts-bookmark" id="optsBookmark" onclick="toggleTemplateBookmark()" title="Save current as a template" aria-label="Save current as a template" aria-pressed="false" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 011 1v16l-7-5-7 5V5a1 1 0 011-1z"/></svg>
+      </button>
+      <button class="btn-add-layer" id="btnAddImage" onclick="addImageFromHeader()" title="Add image" aria-label="Add image" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="options-body" id="optsBody">
+
+    <div id="opts-background" style="display:none">
+      <!-- Choose from template dropdown (js/template-picker.js). -->
+      <div class="template-picker-mount" id="tmplpicker-background"></div>
+      <div class="opacity-row" id="opacity-row-background">
+        <div class="field-row"><label for="opacity-background">Opacity</label><span id="opacity-val-background" class="opacity-val">100%</span></div>
+        <input type="range" id="opacity-background" min="0" max="100" value="100" oninput="applyLayerBgColour('background')"
+               style="width:100%; accent-color: rgba(14,165,233,0.9); margin: 4px 0 12px;">
+      </div>
+      <div class="section-label">Fill Type</div>
+      <div class="colour-type-toggle">
+        <button class="colour-type-btn active" id="type-solid-background" onclick="setLayerBgType('background','solid')">Solid</button>
+        <button class="colour-type-btn" id="type-gradient-background" onclick="setLayerBgType('background','gradient')">Gradient</button>
+      </div>
+      <div id="solid-controls-background">
+        <div class="colour-row-header">
+          <span>Colour</span>
+          <div class="colour-row-right">
+            <div class="colour-mini-swatch">
+              <div class="colour-pick-preview" id="solid-preview-background"></div>
+              <input type="color" id="solid-color-background" value="#000000" oninput="applyLayerBgColour('background');syncHexFromColor('solid-color-background','solid-hex-background')">
+            </div>
+            <input type="text" class="colour-hex-input" id="solid-hex-background" value="#000000" oninput="onHexInput('solid-color-background',this,'background')">
+          </div>
+        </div>
+      </div>
+      <div id="gradient-controls-background" style="display:none">
+        <div class="section-label" style="border-top:none;padding-top:4px">Style</div>
+        <div class="colour-type-toggle" style="margin-bottom:12px">
+          <button class="colour-type-btn active" id="grad-linear-background" onclick="setGradientStyle('background','linear')">Linear</button>
+          <button class="colour-type-btn" id="grad-radial-background" onclick="setGradientStyle('background','radial')">Radial</button>
+        </div>
+        <div class="colour-row-header" style="border-top:none;padding-top:0">
+          <span>From</span>
+          <div class="colour-row-right">
+            <div class="colour-mini-swatch">
+              <div class="colour-pick-preview" id="grad-preview1-background"></div>
+              <input type="color" id="grad-color1-background" value="#000000" oninput="applyLayerBgColour('background');syncHexFromColor('grad-color1-background','grad-hex1-background')">
+            </div>
+            <input type="text" class="colour-hex-input" id="grad-hex1-background" value="#000000" oninput="onHexInput('grad-color1-background',this,'background')">
+          </div>
+        </div>
+        <div class="colour-row-header">
+          <span>To</span>
+          <div class="colour-row-right">
+            <div class="colour-mini-swatch">
+              <div class="colour-pick-preview" id="grad-preview2-background" style="background:#8db596"></div>
+              <input type="color" id="grad-color2-background" value="#8db596" oninput="applyLayerBgColour('background');syncHexFromColor('grad-color2-background','grad-hex2-background')">
+            </div>
+            <input type="text" class="colour-hex-input" id="grad-hex2-background" value="#8DB596" oninput="onHexInput('grad-color2-background',this,'background')">
+          </div>
+        </div>
+        <div id="grad-angle-row-background">
+          <div class="section-label">Angle</div>
+          <div class="colour-angle-row">
+            <input type="range" id="grad-angle-background" min="0" max="360" value="135" oninput="applyLayerBgColour('background');document.getElementById('grad-angle-val-background').textContent=this.value+'°'">
+            <span id="grad-angle-val-background" class="colour-angle-val">135°</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="opts-overlay" style="display:none">
+      <!-- Choose from template dropdown (js/template-picker.js). -->
+      <div class="template-picker-mount" id="tmplpicker-overlay"></div>
+      <!-- Current image: thumbnail + name of the image
+           actually on the canvas, with replace/remove affordances — replaces
+           the old browsable variant-tile list. Alternatives now live only in
+           the "Choose from template" dropdown above. Shown/hidden and kept in
+           sync by syncPickerVisibility() in js/static-image-layer.js. -->
+      <div class="img-current-info" id="imgCurrent-overlay" style="display:none">
+        <div class="img-current-preview"><img id="imgCurrentThumb-overlay" alt=""></div>
+        <span class="img-current-name" id="imgCurrentName-overlay"></span>
+        <button class="img-current-btn" onclick="addImage('overlay')" title="Replace image" aria-label="Replace image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+        <button class="img-current-btn img-current-btn-danger" onclick="clearStaticImage('overlay', event)" title="Remove image" aria-label="Remove image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="opacity-row" id="opacity-row-overlay">
+        <div class="field-row">
+          <label for="opacity-input-overlay">Opacity</label>
+          <span class="opacity-val" id="opacity-val-overlay">100%</span>
+        </div>
+        <input type="range" id="opacity-input-overlay" min="0" max="100" value="100"
+               oninput="setLayerOpacity('overlay', this.value)"
+               style="width:100%; accent-color: rgba(14,165,233,0.9); margin: 4px 0 12px;">
+      </div>
+      <!-- Empty state rendered into this mount by the shared component
+           (js/empty-state.js) from syncPickerVisibility() in
+           js/static-image-layer.js — includes the primary "Add image" button. -->
+      <div class="es-mount" id="es-overlay" style="display:none"></div>
+      <!-- Overlay variants are seeded from the active brand's library.overlays
+           by initStaticImageLayers() (js/static-image-layer.js). -->
+      <div class="variant-picker" id="picker-overlay" style="display:none"></div>
+      <input type="file" id="file-overlay" accept="image/*" style="display:none" onchange="handleImageFile('overlay', this)">
+    </div>
+
+    <div id="opts-header" style="display:none">
+      <!-- Choose from template dropdown (js/template-picker.js). -->
+      <div class="template-picker-mount" id="tmplpicker-header"></div>
+      <!-- Current image — see the matching block in
+           #opts-overlay above for the full explanation. -->
+      <div class="img-current-info" id="imgCurrent-header" style="display:none">
+        <div class="img-current-preview"><img id="imgCurrentThumb-header" alt=""></div>
+        <span class="img-current-name" id="imgCurrentName-header"></span>
+        <button class="img-current-btn" onclick="addImage('header')" title="Replace image" aria-label="Replace image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+        <button class="img-current-btn img-current-btn-danger" onclick="clearStaticImage('header', event)" title="Remove image" aria-label="Remove image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="opacity-row" id="opacity-row-header">
+        <div class="field-row">
+          <label for="opacity-input-header">Opacity</label>
+          <span class="opacity-val" id="opacity-val-header">100%</span>
+        </div>
+        <input type="range" id="opacity-input-header" min="0" max="100" value="100"
+               oninput="setLayerOpacity('header', this.value)"
+               style="width:100%; accent-color: rgba(14,165,233,0.9); margin: 4px 0 12px;">
+      </div>
+      <!-- Empty state rendered by the shared component (js/empty-state.js). -->
+      <div class="es-mount" id="es-header"></div>
+      <div class="variant-picker" id="picker-header" style="display:none"></div>
+      <input type="file" id="file-header" accept="image/*" style="display:none" onchange="handleImageFile('header', this)">
+    </div>
+
+    <!-- Cards options -->
+    <!-- Card editor markup is rendered from js/config/defaults.js by
+         js/config/render-defaults.js at startup (see app.js). -->
+    <div id="opts-cards"></div>
+
+    <!-- HTML Layer (AI-powered) -->
+    <!-- The inner #htmlLayerPanel is the single shared AI editor; it is moved
+         into whichever HTML layer is selected (see activateHtmlLayer). -->
+    <div id="opts-cards2" style="display:none">
+     <div id="htmlLayerPanel">
+
+      <!-- Choose from template dropdown (js/template-picker.js): pick a saved
+           brand component into THIS html layer. Re-mounted per layer by
+           activateHtmlLayer() since the panel is shared across html layers. -->
+      <div class="template-picker-mount" id="tmplpicker-html"></div>
+
+      <!-- Empty-state intro: shown ONLY while this HTML layer has no generated
+           component (toggled by _syncHtmlUiState in js/ai-html-layer.js). Uses
+           the shared empty-state visual language (sparkles icon + title + sub),
+           but the prompt box stays below so the panel is genuinely just
+           "prompt + Generate with AI" when empty. -->
+      <div class="html-empty" id="htmlEmpty">
+        <div class="html-empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+        </div>
+        <div class="html-empty-title">Describe a component</div>
+        <div class="html-empty-sub">Write what you want below, then Generate with AI. It arrives with editable controls.</div>
+      </div>
+
+      <!-- Edit-mode note: shown ONLY after a component exists. Tells the user
+           the next prompt CHANGES the current component, and offers a switch to
+           build a brand-new one instead. Surfaces the existing edit-vs-generate
+           pipeline (see generateHTMLLayer). -->
+      <div class="html-edit-note" id="htmlEditNote" style="display:none">
+        <span id="htmlEditNoteText">Your next prompt will change this component.</span>
+        <button type="button" class="html-linkbtn" id="htmlBuildFreshBtn"
+                onclick="startFreshHTMLPrompt()">Build a new one instead</button>
+      </div>
+
+      <!-- Prompt area -->
+      <div class="ai-prompt-wrap">
+        <textarea id="htmlLayerPrompt" rows="4"
+          placeholder="Describe what you want… e.g. 'A single deal card showing a plant icon, discount badge, and price with a subtle glow effect'"></textarea>
+        <div class="ai-prompt-footer">
+          <span class="html-gen-status" id="htmlLayerStatus"></span>
+          <button class="btn-generate-cancel" id="htmlCancelBtn" onclick="cancelHTMLGeneration()" style="display:none">Cancel</button>
+          <button class="btn-generate" id="htmlGenBtn" onclick="generateHTMLLayer()">
+            <span class="spin"></span>
+            <span class="btn-generate-label" id="htmlGenLabel">Generate with AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prompt history chips -->
+      <div class="html-history-row" id="htmlHistoryRow" style="display:none"></div>
+
+      <!-- Dynamically generated field controls (populated after generation) -->
+      <div id="htmlLayerControls"></div>
+
+      <!-- Component actions: shown ONLY when a component exists. Clear/refresh
+           wipes it and returns the panel to the empty prompt state. -->
+      <div class="html-actions" id="htmlActions" style="display:none">
+        <button type="button" class="html-clear-btn" id="htmlClearBtn" onclick="clearHTMLLayer()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg>
+          Clear &amp; start over
+        </button>
+      </div>
+
+     </div><!-- /#htmlLayerPanel -->
+    </div>
+
+    <!-- Video layer options -->
+    <div id="opts-video" style="display:none">
+      <!-- Choose from template dropdown (js/template-picker.js). -->
+      <div class="template-picker-mount" id="tmplpicker-video"></div>
+      <!-- Opacity (matches the Background/Overlay/Header/Footer panels). -->
+      <div class="opacity-row" id="opacity-row-video">
+        <div class="field-row">
+          <label for="opacity-input-video">Opacity</label>
+          <span class="opacity-val" id="opacity-val-video">100%</span>
+        </div>
+        <input type="range" id="opacity-input-video" min="0" max="100" value="100"
+               oninput="setLayerOpacity('video', this.value)"
+               style="width:100%; accent-color: rgba(14,165,233,0.9); margin: 4px 0 12px;">
+      </div>
+      <!-- First-use hint: shown while no video is loaded (toggled by
+           _updateVideoControls in js/video-layer.js). -->
+      <div class="panel-hint" id="videoHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg>
+        <span>Search free stock video (Pexels / Pixabay) or upload your own.</span>
+      </div>
+      <!-- Source tabs -->
+      <div class="video-source-tabs">
+        <button class="video-tab-btn active" id="vTab-upload"  onclick="setVideoTab('upload')">Upload</button>
+        <button class="video-tab-btn"        id="vTab-pexels"  onclick="setVideoTab('pexels')">Pexels</button>
+        <button class="video-tab-btn"        id="vTab-pixabay" onclick="setVideoTab('pixabay')">Pixabay</button>
+      </div>
+
+      <!-- Current video info bar -->
+      <div class="video-current-info" id="videoCurrent" style="display:none">
+        <div class="video-current-preview">
+          <video id="videoPreviewThumb" muted loop autoplay playsinline></video>
+        </div>
+        <span class="video-current-name" id="videoCurrentName"></span>
+        <button class="video-clear-btn" onclick="clearVideo()" title="Remove video" aria-label="Remove video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Re-upload placeholder: shown when a restored video's bytes are gone -->
+      <div class="video-reupload-notice" id="videoReupload" style="display:none">
+        <span id="videoReuploadName">Your video couldn't be restored</span>
+        <button class="video-reupload-btn" onclick="document.getElementById('file-video').click()">Re-upload</button>
+      </div>
+
+      <!-- Upload tab -->
+      <div class="video-tab-panel active" id="vPanel-upload">
+        <!-- Empty state (shared component, js/empty-state.js): shown while no
+             video is loaded, replacing the old dashed upload box. Its primary
+             "Upload video" button opens the file picker. Rendered / toggled by
+             _updateVideoControls() in js/video-layer.js. -->
+        <div class="es-mount" id="es-video"></div>
+        <!-- Compact re-upload affordance: only shown once a video IS loaded, so
+             the user can swap it. Hidden in the empty state (the empty state's
+             primary button is the upload action there). -->
+        <div class="video-upload-zone" id="videoUploadZone" style="display:none" onclick="document.getElementById('file-video').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+          </svg>
+          <span class="vuz-title">Upload a different video</span>
+          <span class="vuz-sub">MP4, WebM, MOV</span>
+        </div>
+        <input type="file" id="file-video" accept="video/*" style="display:none" onchange="handleVideoUpload(this)">
+      </div>
+
+      <!-- Pexels tab -->
+      <div class="video-tab-panel" id="vPanel-pexels">
+        <div class="settings-pointer-notice" id="pexelsKeyNotice" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+          <span>Pexels needs a free API key — add it in Settings</span>
+          <button onclick="openVideoProviderSettings('pexels')">Open Settings</button>
+        </div>
+        <div class="video-search-row">
+          <input id="pexelsSearch" type="text" placeholder="Search free videos…" onkeydown="if(event.key==='Enter')searchPexels()">
+          <button class="video-search-btn" onclick="searchPexels()">Search</button>
+        </div>
+        <div class="video-results" id="pexelsResults">
+          <div class="video-status" id="pexelsStatus"></div>
+        </div>
+      </div>
+
+      <!-- Pixabay tab -->
+      <div class="video-tab-panel" id="vPanel-pixabay">
+        <div class="settings-pointer-notice" id="pixabayKeyNotice" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+          <span>Pixabay needs a free API key — add it in Settings</span>
+          <button onclick="openVideoProviderSettings('pixabay')">Open Settings</button>
+        </div>
+        <div class="video-search-row">
+          <input id="pixabaySearch" type="text" placeholder="Search free videos…" onkeydown="if(event.key==='Enter')searchPixabay()">
+          <button class="video-search-btn" onclick="searchPixabay()">Search</button>
+        </div>
+        <div class="video-results" id="pixabayResults">
+          <div class="video-status" id="pixabayStatus"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="opts-footer" style="display:none">
+      <!-- Choose from template dropdown (js/template-picker.js). -->
+      <div class="template-picker-mount" id="tmplpicker-footer"></div>
+      <!-- Current image — see the matching block in
+           #opts-overlay above for the full explanation. -->
+      <div class="img-current-info" id="imgCurrent-footer" style="display:none">
+        <div class="img-current-preview"><img id="imgCurrentThumb-footer" alt=""></div>
+        <span class="img-current-name" id="imgCurrentName-footer"></span>
+        <button class="img-current-btn" onclick="addImage('footer')" title="Replace image" aria-label="Replace image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+        <button class="img-current-btn img-current-btn-danger" onclick="clearStaticImage('footer', event)" title="Remove image" aria-label="Remove image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="opacity-row" id="opacity-row-footer">
+        <div class="field-row">
+          <label for="opacity-input-footer">Opacity</label>
+          <span class="opacity-val" id="opacity-val-footer">100%</span>
+        </div>
+        <input type="range" id="opacity-input-footer" min="0" max="100" value="100"
+               oninput="setLayerOpacity('footer', this.value)"
+               style="width:100%; accent-color: rgba(14,165,233,0.9); margin: 4px 0 12px;">
+      </div>
+      <!-- Empty state rendered by the shared component (js/empty-state.js). -->
+      <div class="es-mount" id="es-footer"></div>
+      <div class="variant-picker" id="picker-footer" style="display:none"></div>
+      <input type="file" id="file-footer" accept="image/*" style="display:none" onchange="handleImageFile('footer', this)">
+    </div>
+
+  </div>
+</div>
+
+<!-- Settings panel: single home for every API key + AI-generation preference. -->
+<div id="settingsModal" class="modal-overlay" style="display:none" onclick="onSettingsOverlayClick(event)">
+  <div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsPanelTitle" onclick="event.stopPropagation()">
+    <div class="settings-panel-header">
+      <h2 id="settingsPanelTitle">Settings</h2>
+      <button class="settings-close-btn" onclick="closeSettings()" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="settings-panel-body">
+
+      <!-- ── API keys ── -->
+      <div class="settings-section">
+        <div class="settings-section-title">API keys</div>
+
+        <!-- Claude (Anthropic) -->
+        <div class="settings-key-row" id="settingsRow-claude">
+          <div class="settings-key-row-head">
+            <span class="settings-key-label">Claude (Anthropic)</span>
+            <span class="settings-key-status" id="settingsStatus-claude">Not set</span>
+          </div>
+          <p class="settings-key-desc">
+            Unlocks the "Claude API" source for the AI HTML layer, without needing the local proxy.
+            Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
+          </p>
+          <div class="settings-key-input-row">
+            <input id="settingsKey-claude" type="password" placeholder="Paste API key…" autocomplete="off"
+                   onkeydown="if(event.key==='Enter')saveSettingsKey('claude')">
+            <button class="settings-eye-btn" id="settingsEye-claude" onclick="toggleSettingsKeyVisibility('claude')" title="Show/hide" aria-label="Show or hide key">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <button class="settings-save-btn" onclick="saveSettingsKey('claude')">Save</button>
+            <button class="settings-clear-btn" id="settingsClear-claude" onclick="clearSettingsKey('claude')" disabled>Clear</button>
+          </div>
+        </div>
+
+        <!-- Pexels -->
+        <div class="settings-key-row" id="settingsRow-pexels">
+          <div class="settings-key-row-head">
+            <span class="settings-key-label">Pexels</span>
+            <span class="settings-key-status" id="settingsStatus-pexels">Not set</span>
+          </div>
+          <p class="settings-key-desc">
+            Unlocks free stock-video search in the Video layer's Pexels tab.
+            Get a free key at <a href="https://www.pexels.com/api/" target="_blank" rel="noopener">pexels.com/api</a>.
+          </p>
+          <div class="settings-key-input-row">
+            <input id="settingsKey-pexels" type="password" placeholder="Paste API key…" autocomplete="off"
+                   onkeydown="if(event.key==='Enter')saveSettingsKey('pexels')">
+            <button class="settings-eye-btn" id="settingsEye-pexels" onclick="toggleSettingsKeyVisibility('pexels')" title="Show/hide" aria-label="Show or hide key">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <button class="settings-save-btn" onclick="saveSettingsKey('pexels')">Save</button>
+            <button class="settings-clear-btn" id="settingsClear-pexels" onclick="clearSettingsKey('pexels')" disabled>Clear</button>
+          </div>
+        </div>
+
+        <!-- Pixabay -->
+        <div class="settings-key-row" id="settingsRow-pixabay">
+          <div class="settings-key-row-head">
+            <span class="settings-key-label">Pixabay</span>
+            <span class="settings-key-status" id="settingsStatus-pixabay">Not set</span>
+          </div>
+          <p class="settings-key-desc">
+            Unlocks free stock-video search in the Video layer's Pixabay tab.
+            Get a free key at <a href="https://pixabay.com/api/docs" target="_blank" rel="noopener">pixabay.com/api/docs</a>.
+          </p>
+          <div class="settings-key-input-row">
+            <input id="settingsKey-pixabay" type="password" placeholder="Paste API key…" autocomplete="off"
+                   onkeydown="if(event.key==='Enter')saveSettingsKey('pixabay')">
+            <button class="settings-eye-btn" id="settingsEye-pixabay" onclick="toggleSettingsKeyVisibility('pixabay')" title="Show/hide" aria-label="Show or hide key">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <button class="settings-save-btn" onclick="saveSettingsKey('pixabay')">Save</button>
+            <button class="settings-clear-btn" id="settingsClear-pixabay" onclick="clearSettingsKey('pixabay')" disabled>Clear</button>
+          </div>
+        </div>
+
+        <!-- Jamendo -->
+        <div class="settings-key-row" id="settingsRow-jamendo">
+          <div class="settings-key-row-head">
+            <span class="settings-key-label">Jamendo</span>
+            <span class="settings-key-status" id="settingsStatus-jamendo">Not set</span>
+          </div>
+          <p class="settings-key-desc">
+            Unlocks free background-music search in the Audio layer's Jamendo tab.
+            Get a free client ID at <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a>.
+          </p>
+          <div class="settings-key-input-row">
+            <input id="settingsKey-jamendo" type="password" placeholder="Paste client ID…" autocomplete="off"
+                   onkeydown="if(event.key==='Enter')saveSettingsKey('jamendo')">
+            <button class="settings-eye-btn" id="settingsEye-jamendo" onclick="toggleSettingsKeyVisibility('jamendo')" title="Show/hide" aria-label="Show or hide key">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+            <button class="settings-save-btn" onclick="saveSettingsKey('jamendo')">Save</button>
+            <button class="settings-clear-btn" id="settingsClear-jamendo" onclick="clearSettingsKey('jamendo')" disabled>Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AI generation ── -->
+      <div class="settings-section" id="settingsSourceToggle">
+        <div class="settings-section-title">AI generation</div>
+        <p class="settings-section-desc">
+          Choose how the AI HTML layer talks to Claude: a free local proxy (no key needed) or the API directly (needs the Claude key above).
+        </p>
+
+        <div class="settings-radio-group" role="radiogroup" aria-label="AI generation source">
+          <label class="settings-radio-option">
+            <input type="radio" name="settingsSourceMode" id="settingsSrcLocal" value="local" checked
+                   onchange="setSettingsSourceMode('local')">
+            <span class="settings-radio-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              Local Claude
+            </span>
+          </label>
+          <label class="settings-radio-option">
+            <input type="radio" name="settingsSourceMode" id="settingsSrcApi" value="api"
+                   onchange="setSettingsSourceMode('api')">
+            <span class="settings-radio-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/></svg>
+              Claude API
+            </span>
+          </label>
+        </div>
+
+        <!-- Local Claude fields: proxy status dot, token field (injected by
+             settings-panel.js), help text. Shown only when mode === 'local'. -->
+        <div class="settings-source-fields" id="settingsSourceFields-local">
+          <div class="html-local-status" id="htmlLocalStatus">
+            <span id="htmlLocalDot" class="html-local-dot"></span>
+            <span id="htmlLocalLabel">Checking for proxy…</span>
+            <button class="html-local-refresh" onclick="checkLocalProxy()" title="Check again" aria-label="Check again">↺</button>
+          </div>
+          <p class="settings-section-desc settings-proxy-help">
+            The local proxy is free and needs no API key. Run it from the project root with <code>node proxy.js</code> (listens on :3131).
+          </p>
+        </div>
+
+        <!-- Claude API fields: pointer to the key row above (no key input is
+             duplicated here — the "API keys" section is the one source of
+             truth for the key itself). Shown only when mode === 'api'. -->
+        <div class="settings-source-fields" id="settingsSourceFields-api" style="display:none">
+          <p class="settings-section-desc" style="margin-bottom:0;">
+            Uses the Claude key set above.
+            <a href="#" onclick="openSettings('claude');return false">Jump to the Claude key row</a>
+            if it isn't set yet, or get one at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Generic confirm modal (one component for every confirm/delete flow) -->
+<div id="confirmModal" class="modal-overlay" style="display:none" onclick="cancelConfirm(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalSub" onclick="event.stopPropagation()">
+    <div class="modal-title" id="confirmModalTitle">Are you sure?</div>
+    <div class="modal-sub" id="confirmModalSub">This can't be undone.</div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="cancelConfirm()">Cancel</button>
+      <button class="modal-btn confirm" id="confirmModalConfirm" onclick="acceptConfirm()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- New project picker (js/new-project.js): Blank canvas or a template. The
+     template grid is populated from the active brand's templates at open time,
+     so brand templates slot in without markup changes. -->
+<div id="newProjectModal" class="modal-overlay" style="display:none" onclick="closeNewProject(event)">
+  <div class="modal np-modal" role="dialog" aria-modal="true" aria-labelledby="npTitle" onclick="event.stopPropagation()">
+    <div class="modal-title" id="npTitle">New project</div>
+    <div class="modal-sub">Start from a blank canvas or pick a template.</div>
+    <div class="np-grid" id="npGrid"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeNewProject()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Saved-projects library (js/project-library.js): opened from the top-bar
+     Open button. Lists projects saved to this browser (IndexedDB, written by
+     the Save button); "Open file…" keeps the original external-file picker
+     reachable. Rows are populated into #plBody by JS. -->
+<div id="projectLibraryModal" class="modal-overlay" style="display:none" onclick="closeProjectLibrary(event)">
+  <div class="pl-panel" role="dialog" aria-modal="true" aria-labelledby="plTitle" onclick="event.stopPropagation()">
+    <div class="pl-header">
+      <h2 id="plTitle">Your projects</h2>
+      <button class="pl-close-btn" onclick="closeProjectLibrary()" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="pl-body" id="plBody"></div>
+    <div class="pl-footer">
+      <button class="pl-open-file-btn" onclick="closeProjectLibrary();openProjectFile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+        Open file…
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/brand-manager.js"></script>
+<script type="module" src="js/toast.js"></script>
+<script type="module" src="js/error-handler.js"></script>
+</div><!-- /.app-body -->
+</body>
+</html>

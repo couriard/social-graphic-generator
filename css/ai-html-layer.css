@@ -1,0 +1,384 @@
+    /* ── HTML LAYER AI PANEL ── */
+
+    /* Empty-state intro — shown only while the layer has no component. Mirrors
+       the shared .empty-state visual language (sparkles icon + title + sub) but
+       sits above the always-present prompt box, so an empty HTML layer reads as
+       just "prompt + Generate with AI". */
+    .html-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 10px 10px 14px;
+    }
+    .html-empty-icon {
+      color: rgba(var(--cat-html-rgb, var(--accent-rgb)), 0.4);
+      line-height: 0;
+      margin-bottom: 4px;
+    }
+    .html-empty-icon svg { width: 40px; height: 40px; }
+    .html-empty-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-disabled);
+    }
+    .html-empty-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 30ch;
+    }
+
+    /* Edit-mode note — shown once a component exists. Tells the user their next
+       prompt edits the current component, with a link to build a new one. */
+    .html-edit-note {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: var(--space-4);
+      padding: 0 2px;
+    }
+    .html-linkbtn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(var(--accent-rgb), 0.85);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .html-linkbtn:hover { color: var(--accent-strong); }
+
+    /* Component actions — the clear/refresh (start over) control. Shown only
+       when a component exists. */
+    .html-actions {
+      margin-top: var(--space-5);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .html-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .html-clear-btn:hover {
+      background: rgba(var(--danger-rgb), 0.12);
+      border-color: rgba(var(--danger-rgb), 0.35);
+      color: var(--text-primary);
+    }
+    .html-clear-btn svg { flex-shrink: 0; }
+
+    /* Source toggle */
+    .html-source-toggle {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: var(--space-4);
+    }
+    .html-source-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .html-source-btn:hover { color: var(--text-secondary); }
+    .html-source-btn.active {
+      background: rgba(var(--accent-rgb), 0.2);
+      color: var(--text-primary);
+    }
+
+    /* Local proxy status */
+    .html-local-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-4);
+      padding: 0 2px;
+    }
+    .html-local-dot {
+      width: 7px; height: 7px;
+      border-radius: var(--radius-circle);
+      background: rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .html-local-dot.online  { background: rgba(var(--success-rgb),0.85);  box-shadow: 0 0 6px rgba(var(--success-rgb),0.4); }
+    .html-local-dot.offline { background: rgba(var(--danger-rgb),0.75); }
+    .html-local-refresh {
+      background: none; border: none;
+      color: var(--text-disabled);
+      font-size: 13px; cursor: pointer;
+      padding: 0; line-height: 1;
+      transition: color 0.12s;
+      margin-left: auto;
+    }
+    .html-local-refresh:hover { color: var(--text-secondary); }
+
+    /* Prompt box */
+    .ai-prompt-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-radius: 11px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: var(--space-4);
+      transition: border-color 0.15s;
+    }
+    .ai-prompt-wrap:focus-within {
+      border-color: rgba(var(--accent-rgb), 0.35);
+    }
+    .ai-prompt-wrap textarea {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: inherit;
+      line-height: 1.55;
+      resize: none;
+      min-height: 68px;
+      width: 100%;
+    }
+    .ai-prompt-wrap textarea::placeholder {
+      color: var(--text-disabled);
+    }
+    .ai-prompt-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .html-gen-status {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-generate {
+      background: rgba(var(--accent-rgb), 0.22);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 5px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s, opacity 0.12s;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-generate:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.38); }
+    .btn-generate:disabled { opacity: 0.45; cursor: default; }
+    .btn-generate .spin {
+      width: 11px; height: 11px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: var(--radius-circle);
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .btn-generate.loading .spin { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* API key row */
+    .html-key-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--space-2);
+      padding: 6px 10px;
+      margin-bottom: var(--space-5);
+    }
+    .html-key-row svg {
+      width: 13px; height: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .html-key-row input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      min-width: 0;
+    }
+    .html-key-row input::placeholder { color: var(--text-disabled); }
+    .html-key-status {
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Prompt history */
+    .html-history-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+    .html-history-chip {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background 0.1s, color 0.1s;
+    }
+    .html-history-chip:hover {
+      background: var(--surface-4);
+      color: var(--text-secondary);
+    }
+
+    /* ── Auto-generated field controls ──
+       The inference engine (renderHTMLControls) reuses the card control
+       styles for select / text / number (defined in options-panel.css: select,
+       input[type="text"]). These extra kinds — radios, range slider, textarea,
+       colour — are styled here to match that same language so every generated
+       panel looks native. */
+
+    /* number inputs share the text-input look */
+    #htmlLayerControls input[type="number"] {
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    #htmlLayerControls input[type="number"]:focus {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      background: var(--surface-3);
+    }
+
+    /* textarea — matches the text input, taller and resizable vertically */
+    .field-textarea {
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 7px 9px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
+      min-height: 58px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .field-textarea:focus {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      background: var(--surface-3);
+    }
+
+    /* radio group — pill segmented buttons, one active */
+    .field-radios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .field-radio {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--radius-md);
+      padding: 5px 11px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .field-radio input { position: absolute; opacity: 0; pointer-events: none; }
+    .field-radio:hover { border-color: rgba(var(--accent-rgb), 0.35); }
+    .field-radio.checked {
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--text-primary);
+    }
+
+    /* range slider — with a live value readout above it */
+    .field-range-head {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 2px;
+    }
+    .field-range-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .field-range {
+      width: 100%;
+      accent-color: rgba(var(--accent-rgb), 0.9);
+      cursor: pointer;
+    }
+
+    /* colour picker — a compact swatch */
+    .field-color {
+      width: 100%;
+      height: 30px;
+      padding: 2px;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+

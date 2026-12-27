@@ -1,0 +1,52 @@
+/* Effect layer (particle overlays).
+   Reuses the shared control classes from text-layer.css / options-panel.css
+   (.text-range, .text-two-col, .text-swatches, .text-swatch, .section-label,
+   .field-row) so this file only carries what's new: the category colour, the
+   canvas host positioning, and the preset tile grid. */
+
+:root {
+  /* Category colour for the layer-list icon/badge. Ideally lives alongside the
+     other --cat-*-rgb tokens in css/tokens.css; declared locally for now since
+     that file is owned by a parallel lane this round (SCOPE fence) — safe to
+     consolidate later, custom properties on :root merge regardless of which
+     stylesheet declares them. Teal, distinct from every existing category. */
+  --cat-effect-rgb: 45, 212, 191;
+}
+
+.badge-effect                { background: rgba(var(--cat-effect-rgb),0.14); color: rgba(var(--cat-effect-rgb),0.95); }
+.layer-icon.icon-effect      { background: rgba(var(--cat-effect-rgb),0.14); color: rgba(var(--cat-effect-rgb),0.95); }
+.layer-menu-icon.icon-effect { background: rgba(var(--cat-effect-rgb),0.14); color: rgba(var(--cat-effect-rgb),0.95); }
+
+/* The on-canvas layer + its tsParticles host are purely visual — never the
+   target of pointer events (matches the "overlay" role: it sits on top of the
+   composition but never blocks clicking through to layers beneath it in any
+   future canvas-click-to-select work). */
+.effect-layer { pointer-events: none; }
+.effect-canvas-host canvas { display: block; }
+
+/* ── Preset picker ── */
+.fx-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2, 6px);
+  margin-bottom: var(--space-4, 12px);
+}
+.fx-preset-tile {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-1, rgba(255,255,255,0.08));
+  background: var(--surface-2, rgba(255,255,255,0.03));
+  color: var(--text-secondary, rgba(255,255,255,0.75));
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.fx-preset-tile:hover { background: var(--surface-3, rgba(255,255,255,0.06)); }
+.fx-preset-tile.active {
+  border-color: rgba(var(--cat-effect-rgb), 0.6);
+  background: rgba(var(--cat-effect-rgb), 0.14);
+  color: #fff;
+}
+
+.fx-hint { font-weight: 400; color: var(--text-muted, rgba(255,255,255,0.45)); font-size: 11px; }

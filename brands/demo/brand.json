@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "demo",
+  "name": "Demo",
+  "displayName": "Demo Brand",
+  "description": "Minimal second brand for testing brand switching",
+  "palette": {
+    "pageBackground": "#FFF8F0",
+    "surface":        "#FFFFFF",
+    "border":         "#E7DCCB",
+    "textPrimary":    "#1A1A2E",
+    "textSecondary":  "#5A5A6E",
+    "textMuted":      "#8A8A9E",
+    "accent":         "#E85D04",
+    "accentAlt":      "#FFBA08"
+  },
+  "fonts": {
+    "primary": { "family": "Georgia", "fallback": "serif" }
+  },
+  "logos": [
+    { "id": "sun",  "label": "Sun",  "file": "logos/sun.svg"  },
+    { "id": "leaf", "label": "Leaf", "file": "logos/leaf.svg" }
+  ],
+  "library": {
+    "image": [
+      { "id": "bg-cream",  "name": "Cream",  "role": "background", "kind": "colour", "value": "#FFF8F0" },
+      { "id": "bg-sunset", "name": "Sunset", "role": "background", "kind": "gradient",
+        "gradient": { "style": "linear", "angle": 160, "from": "#E85D04", "to": "#FFBA08" } }
+    ]
+  },
+  "textStyles": [
+    { "id": "headline", "name": "Headline", "fontRole": "primary", "size": 64,
+      "weight": 700, "colourRole": "textPrimary" }
+  ],
+  "ai": {
+    "brandLine": "Demo Brand — a warm, editorial sample brand"
+  }
+}

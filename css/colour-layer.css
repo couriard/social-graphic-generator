@@ -1,0 +1,288 @@
+    /* ── Colour layer controls ── */
+    .colour-type-toggle {
+      display: flex;
+      gap: var(--space-1);
+      background: var(--surface-2);
+      border-radius: var(--space-2);
+      padding: var(--space-1);
+      margin-bottom: var(--space-3);
+    }
+    .colour-type-btn {
+      flex: 1;
+      padding: 7px 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      transition: background 0.15s, color 0.15s;
+    }
+    .colour-type-btn.active { background: var(--surface-3); color: var(--text-primary); }
+    .colour-pick-wrap {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      border-radius: var(--space-2);
+      overflow: hidden;
+      border: 1px solid var(--surface-3);
+      cursor: pointer;
+      margin-bottom: var(--space-5);
+    }
+    .colour-pick-preview { position: absolute; inset: 0; }
+    .colour-pick-wrap input[type="color"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer; border: none; padding: 0;
+    }
+    .colour-angle-row {
+      display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5);
+    }
+    .colour-angle-row input[type="range"] { flex: 1; accent-color: var(--accent-strong); }
+    .colour-angle-val { font-size: 11px; color: var(--text-muted); min-width: 34px; text-align: right; }
+    /* Hex input row — label + hex field side-by-side above colour picker */
+    .colour-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .colour-row-header > span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+    /* Right-side group: mini swatch + hex input */
+    .colour-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    /* Small clickable colour swatch that opens the native picker */
+    .colour-mini-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .colour-mini-swatch .colour-pick-preview { position: absolute; inset: 0; }
+    .colour-mini-swatch input[type="color"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer; border: none; padding: 0;
+    }
+    .colour-hex-input {
+      width: 72px !important;
+      max-width: 72px !important;
+      background: var(--surface-3) !important;
+      border: 1px solid transparent !important;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      padding: 3px 4px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s, color 0.15s;
+      letter-spacing: 0.04em;
+      box-sizing: border-box;
+    }
+    .colour-hex-input:focus {
+      border-color: rgba(var(--accent-rgb), 0.55) !important;
+      color: var(--text-primary);
+    }
+    /* Centre-position dropdown for Radial/Conic gradients */
+    .colour-pos-select {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-family: inherit;
+      padding: 7px 8px;
+      margin-bottom: var(--space-5);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .colour-pos-select:focus {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: var(--text-primary);
+    }
+
+    /* ── Auto-gradient button (colour intelligence) ── */
+    .auto-gradient-btn {
+      width: 100%;
+      margin-top: var(--space-3);
+      padding: 8px 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .auto-gradient-btn:hover {
+      background: var(--surface-3);
+      color: var(--text-primary);
+      border-color: rgba(var(--accent-rgb), 0.4);
+    }
+    .auto-gradient-btn-shuffle { margin-bottom: var(--space-4); }
+
+    /* ── Mesh gradient colour points ── */
+    .mesh-points-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+    .mesh-point-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mesh-point-row .colour-hex-input { flex: 1; width: auto !important; max-width: none !important; }
+    .mesh-point-remove {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: var(--text-disabled);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.1s, background 0.1s;
+    }
+    .mesh-point-remove:hover:not(:disabled) { color: rgba(var(--danger-rgb), 0.85); background: rgba(var(--danger-rgb), 0.1); }
+    .mesh-point-remove:disabled { opacity: 0.3; cursor: not-allowed; }
+    .mesh-points-actions {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+    }
+    .mesh-action-btn {
+      flex: 1;
+      padding: 7px 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mesh-action-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text-primary); }
+    .mesh-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mesh-action-btn-primary { color: var(--accent-strong); border-color: rgba(var(--accent-rgb), 0.35); }
+    .mesh-action-btn-primary:hover { background: rgba(var(--accent-rgb), 0.1); }
+
+    /* ── Motion — living gradient backgrounds ── */
+    .motion-toggle-btn {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--surface-3);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .motion-toggle-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .motion-toggle-btn.active { background: rgba(var(--accent-rgb), 0.4); }
+    .motion-toggle-btn.active::after { transform: translateX(14px); background: var(--accent-strong); }
+
+    .badge-blend {
+      background: rgba(var(--cat-colour-rgb), 0.13);
+      color: rgba(var(--cat-colour-rgb), 0.85);
+    }
+
+    /* Canvas "all layers hidden" overlay */
+    #canvasAllHidden {
+      position: absolute;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+    #canvasAllHidden.visible { display: flex; }
+    #canvasAllHidden svg { width: 52px; height: 52px; color: rgba(255,255,255,0.18); }
+    #canvasAllHidden span { font-size: 18px; font-weight: 600; color: var(--text-disabled); letter-spacing: -0.01em; }
+
+    /* Visibility button */
+    .layer-vis {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-disabled);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-1);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+      transition: color 0.1s, background 0.1s;
+      width: 26px;
+      height: 26px;
+    }
+    .layer-vis:hover, .layer-dup:hover { color: var(--text-secondary); background: var(--border-subtle); }
+    .layer-vis.hidden { color: rgba(var(--danger-rgb),0.7); background: rgba(var(--danger-rgb),0.08); }
+    .layer-vis.hidden:hover { color: rgba(var(--danger-rgb),0.9); background: rgba(var(--danger-rgb),0.15); }
+    .layer-vis svg, .layer-dup svg { width: 15px; height: 15px; }
+    .layer-dup { background: none; border: none; cursor: pointer; color: var(--text-disabled); display: flex; align-items: center; justify-content: center; padding: var(--space-1); border-radius: var(--radius-sm); flex-shrink: 0; transition: color 0.1s, background 0.1s; width: 26px; height: 26px; }
+    .layer-del { background: none; border: none; cursor: pointer; color: var(--text-disabled); display: flex; align-items: center; justify-content: center; padding: var(--space-1); border-radius: var(--radius-sm); flex-shrink: 0; transition: color 0.1s, background 0.1s; width: 26px; height: 26px; }
+    .layer-del:hover { color: rgba(var(--danger-rgb),0.75); background: rgba(var(--danger-rgb),0.1); }
+    .layer-del svg { width: 14px; height: 14px; }
+    .layer-actions { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
+
+    .panel-footer {
+      padding: var(--space-4);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .btn-export {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--accent-solid-dark), var(--accent-solid));
+      border: none;
+      border-radius: var(--space-2);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.15s;
+    }
+    .btn-export:hover { opacity: 0.9; }
+    .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
+

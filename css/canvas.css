@@ -1,0 +1,218 @@
+    /* ── MAIN / CANVAS AREA ── */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      background: var(--bg-canvas);
+    }
+
+    /* ── ZOOM TOOLBAR ── */
+    .zoom-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 50;
+    }
+
+    /* Shared pill style */
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      background: rgba(10,10,26,0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-1);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, color 0.12s;
+      flex-shrink: 0;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-3);
+      color: #fff;
+    }
+
+    .zoom-btn:active {
+      background: rgba(var(--accent-rgb), 0.2);
+      color: var(--accent);
+    }
+
+    .zoom-btn.active {
+      background: rgba(var(--accent-rgb), 0.18);
+      color: var(--accent);
+    }
+
+    .zoom-btn svg { width: 16px; height: 16px; }
+
+.zoom-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: center;
+      letter-spacing: 0.02em;
+      padding: 0 2px;
+      cursor: default;
+    }
+
+    /* Outer: holds the scaled layout dimensions so flex can centre it */
+    #canvasWrap {
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Inner: always CANVAS.width×CANVAS.height (see js/config/canvas.js), only
+       transform applied here. Values come from --canvas-width/--canvas-height,
+       set on :root by applyCanvasCSSVars() at startup — single source of truth. */
+    .canvas-scaler {
+      width: var(--canvas-width, 1280px);
+      height: var(--canvas-height, 720px);
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* ── THE GRAPHIC ── */
+    #graphic {
+      width: var(--canvas-width, 1280px);
+      height: var(--canvas-height, 720px);
+      position: relative;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #graphic > * { position: absolute; }
+
+    /* ── EMPTY CANVAS (zero layers) ──
+       A blank project starts with no layers. The graphic keeps the selected
+       format's dimensions and shows a dashed light-grey outline with the
+       shared empty-state component centred inside (rendered into
+       #canvasNoLayers by js/layers-panel.js → updateCanvasEmptyState). */
+    #graphic.canvas-empty {
+      outline: 3px dashed var(--border-strong);
+      outline-offset: -3px;
+    }
+
+    #canvasNoLayers {
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    #canvasNoLayers.visible { display: flex; }
+    /* The canvas is scaled down to fit the viewport, so the component's
+       panel-sized type would render tiny — scale it back up for legibility. */
+    #canvasNoLayers .empty-state { transform: scale(1.8); }
+
+    #layerBg {
+      inset: 0;
+      width: 100%; height: 100%;
+    }
+
+    #layerOverlay {
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    #layerHeader {
+      top: 0; left: 0;
+      width: 100%;
+      height: auto;
+    }
+
+    #layerFooter {
+      bottom: 0; left: 0;
+      width: 100%;
+      height: auto;
+    }
+
+    #layerCards {
+      top: 282px; left: 60px;
+      width: 1160px;
+      display: grid;
+      grid-template-columns: 549px 549px;
+      grid-template-rows: 118px 118px;
+      column-gap: 62px;
+      row-gap: 61px;
+    }
+
+    #layerCards2 {
+      top: 326px; left: 60px;
+      width: 1160px;
+      height: 210px;
+    }
+
+    #layerCards2 .card {
+      height: 100%;
+      border-radius: 16px;
+      padding: 0 60px 0 48px;
+      gap: 40px;
+    }
+
+    #layerCards2 .token-wrap {
+      gap: 12px;
+      min-width: 110px;
+    }
+
+    #layerCards2 .token-icon {
+      width: 100px;
+      height: 100px;
+    }
+
+    #layerCards2 .deal-id {
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+
+    #layerCards2 .card-divider {
+      height: 60%;
+    }
+
+    #layerCards2 .data-col {
+      gap: 16px;
+      padding: 0 32px;
+    }
+
+    #layerCards2 .data-label {
+      font-size: 13px;
+    }
+
+    #layerCards2 .data-value {
+      font-size: 58px;
+      letter-spacing: -2px;
+    }
+
+    #layerCards2 .data-value .unit {
+      font-size: 30px;
+    }
+

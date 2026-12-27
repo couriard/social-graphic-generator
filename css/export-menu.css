@@ -1,0 +1,127 @@
+/* Export dropdown menu. Built and attached in js/export-menu.js; this file is
+   injected as a stylesheet at init (no <link> in index.html). Uses design tokens only — no raw literals. */
+
+.export-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.export-btn {
+  gap: var(--space-2);
+}
+.export-btn .export-caret {
+  width: 14px;
+  height: 14px;
+  margin-left: calc(-1 * var(--space-1));
+  opacity: 0.8;
+}
+.export-btn[aria-expanded="true"] .export-caret {
+  transform: rotate(180deg);
+}
+.export-btn.is-busy {
+  cursor: progress;
+}
+
+/* Small spinner shown while an export runs. */
+.export-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: var(--radius-circle);
+  display: inline-block;
+  animation: export-spin 0.7s linear infinite;
+  flex: 0 0 auto;
+}
+@keyframes export-spin { to { transform: rotate(360deg); } }
+
+/* ── Menu panel ─────────────────────────────────────────────── */
+
+.export-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  /* Wide enough that "Animated GIF" and its one-line description ("Looping,
+     wide reach") never wrap — 240px was too tight. */
+  min-width: 300px;
+  background: var(--bg-menu);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  padding: var(--space-2);
+  z-index: 1000;
+  animation: export-menu-in 0.12s ease-out;
+}
+@keyframes export-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.export-menu[hidden] { display: none; }
+
+.export-menu-row { display: block; }
+
+.export-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+.export-item:hover:not(:disabled),
+.export-item:focus-visible:not(:disabled) {
+  background: var(--surface-3);
+  outline: none;
+}
+.export-item-label { font-weight: 600; font-size: 13px; white-space: nowrap; }
+.export-item-hint  { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+
+.export-menu-row.is-disabled .export-item,
+.export-item:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+}
+.export-menu-row.is-disabled .export-item .export-item-hint {
+  color: var(--text-disabled);
+}
+
+/* ── Preset bar ─────────────────────────────────────────────── */
+
+.export-preset-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+}
+.export-preset-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-right: auto;
+}
+.export-preset {
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+.export-preset:hover { background: var(--surface-3); }
+.export-preset.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

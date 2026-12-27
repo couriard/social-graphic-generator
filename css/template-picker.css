@@ -1,0 +1,217 @@
+/* ── Template controls (js/template-picker.js) ──
+   The "Choose from template" dropdown that sits at the top of every options
+   panel, the global save-as-template bookmark in the panel header, and the
+   styled name-prompt modal. Design tokens only. */
+
+/* Divider under the dropdown so it reads as a distinct "start from a template"
+   zone above the panel's own controls. */
+.tmpl-dd-wrap {
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tmpl-dd { position: relative; }
+
+/* Trigger — reads like a chooser ("Choose from template"), never a value. */
+.tmpl-dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.tmpl-dd-trigger:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  color: var(--text-primary);
+}
+.tmpl-dd.open .tmpl-dd-trigger {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: var(--surface-3);
+}
+.tmpl-dd-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tmpl-dd-chevron {
+  width: 10px;
+  height: 6px;
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.tmpl-dd.open .tmpl-dd-chevron { transform: rotate(180deg); }
+
+/* Menu — a floating list of thumbnail + name rows. */
+.tmpl-dd-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  background: var(--bg-modal, var(--surface-1));
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.tmpl-dd-menu[hidden] { display: none; }
+
+.tmpl-dd-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  outline: none;
+  transition: background 0.12s;
+}
+.tmpl-dd-item:hover,
+.tmpl-dd-item:focus-visible { background: var(--surface-3); }
+.tmpl-dd-item.active {
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.tmpl-dd-swatch {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tmpl-dd-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  object-fit: cover;
+  background: var(--bg-canvas);
+  display: block;
+}
+.tmpl-dd-thumb-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+.tmpl-dd-thumb-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  color: var(--text-disabled);
+}
+.tmpl-dd-thumb-ph svg { width: 14px; height: 14px; }
+
+.tmpl-dd-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Per-entry trash affordance (app-wide trash icon + confirm). Shown on hover. */
+.tmpl-dd-del {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+.tmpl-dd-item:hover .tmpl-dd-del,
+.tmpl-dd-item:focus-within .tmpl-dd-del { opacity: 1; }
+.tmpl-dd-del:hover {
+  background: rgba(var(--danger-rgb), 0.18);
+  color: rgba(var(--danger-rgb), 0.9);
+}
+.tmpl-dd-del svg { width: 14px; height: 14px; }
+
+.tmpl-dd-empty {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 8px 6px;
+}
+
+/* Non-interactive divider before a palette role's tint/shade steps — groups the 4 derived shades under their parent colour's name
+   rather than letting them read as unrelated extra entries in the list. */
+.tmpl-dd-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-disabled);
+  padding: 8px 8px 3px;
+}
+
+/* ── Global save-as-template bookmark (options-panel header, top-right) ── */
+.panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.opts-bookmark {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.opts-bookmark:hover:not(:disabled) {
+  color: var(--accent-strong);
+  background: rgba(var(--accent-rgb), 0.12);
+}
+.opts-bookmark.is-saved { color: var(--accent-strong); }
+.opts-bookmark.is-saved svg { fill: currentColor; }
+.opts-bookmark:disabled { opacity: 0.4; cursor: default; }
+.opts-bookmark svg { width: 17px; height: 17px; }
+
+/* ── Styled name prompt (replaces window.prompt) ── */
+.tmpl-prompt { text-align: left; width: 288px; }
+.tmpl-prompt .modal-title { text-align: left; }
+.tmpl-prompt-input {
+  width: 100%;
+  margin: 6px 0 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.modal-btn.primary {
+  background: rgba(var(--accent-rgb), 0.9);
+  border-color: rgba(var(--accent-rgb), 0.9);
+  color: #fff;
+}
+.modal-btn.primary:hover { background: rgba(var(--accent-rgb), 1); }

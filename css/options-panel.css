@@ -1,0 +1,465 @@
+    /* ── RIGHT OPTIONS PANEL ── */
+    .options-panel {
+      width: 260px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    /* Control-panel (sliders) icon on the Options title. The
+       h1's font rules come from css/base.css .panel-header h1; here we only lay
+       the icon + label out on one row and colour the icon with the accent. */
+    .options-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .options-title-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-strong);
+    }
+    .options-title-icon svg { width: 16px; height: 16px; }
+
+    .options-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    #optsBody > div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-state, .es-mount { flex: 1; }
+
+    /* Empty-state containers fill the panel height */
+    #opts-background, #opts-header, #opts-footer { min-height: 100%; }
+    #es-background, #es-header, #es-footer { height: 100%; min-height: 260px; }
+    /* The mount is a flex column so its rendered .empty-state child fills it. */
+    .es-mount { display: flex; flex-direction: column; }
+
+    /* Variant thumbnail picker — internal bookkeeping only:
+       it still backs persistence and "Save as template" (see
+       js/static-image-layer.js), but is never shown to the user any more.
+       The current-image row below (.img-current-info) replaced it visually.
+       Forced hidden here too as a belt-and-braces backstop alongside the
+       unconditional style.display='none' set in syncPickerVisibility(). */
+    .variant-picker {
+      display: none !important;
+    }
+
+    /* Current image row — thumbnail + name + replace/remove
+       for the image actually on the canvas, mirroring .video-current-info
+       (css/video-layer.css). Sits directly under the "Choose from template"
+       dropdown; alternatives live in that dropdown only now. */
+    .img-current-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .img-current-preview {
+      width: 42px; height: 42px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.3);
+    }
+    .img-current-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-current-name {
+      flex: 1;
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .img-current-btn {
+      border: none; background: none;
+      color: var(--text-muted);
+      cursor: pointer; padding: 4px; border-radius: 4px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .img-current-btn:hover { color: rgba(var(--cat-static-rgb),0.9); background: rgba(var(--cat-static-rgb),0.12); }
+    .img-current-btn.img-current-btn-danger:hover { color: rgba(var(--danger-rgb),0.85); background: rgba(var(--danger-rgb),0.14); }
+    .img-current-btn svg { width: 14px; height: 14px; display: block; }
+
+    .variant-thumb {
+      cursor: pointer;
+    }
+
+    .variant-thumb-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 22px 0 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .variant-picker > .variant-thumb:first-child .variant-thumb-label {
+      padding-top: 4px;
+    }
+
+    .variant-thumb-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: var(--space-2);
+      background: var(--bg-canvas);
+      display: block;
+      border: 2px solid transparent;
+      transition: border-color 0.15s, opacity 0.15s;
+      margin-bottom: 20px;
+    }
+
+    .variant-thumb:hover .variant-thumb-img {
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .variant-thumb.active .variant-thumb-img {
+      border-color: rgba(var(--accent-rgb), 0.6);
+    }
+
+    /* The shared empty-state style now lives in css/empty-state.css (the ONE
+       app-wide empty state). The layout hooks that pin it to full panel height
+       remain above (#es-*, .empty-state { flex:1 }). */
+
+    /* Inline first-use hint shown at the top of a panel (Video, HTML/AI) to
+       explain the feature before the user has content. Distinct from the full
+       .empty-state (which fills the panel) — this is a compact banner. */
+    .panel-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+    .panel-hint svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--accent-strong);
+    }
+    .panel-hint span {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    /* ── New project picker ── */
+    .np-modal {
+      width: auto;
+      max-width: 460px;
+      text-align: left;
+    }
+    .np-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+    .np-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-default);
+      background: var(--surface-1);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .np-card:hover,
+    .np-card:focus-visible {
+      background: var(--surface-3);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      outline: none;
+    }
+    .np-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .np-thumb-blank,
+    .np-thumb-tmpl {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .np-thumb-blank { color: var(--text-disabled); }
+    .np-thumb-blank svg { width: 22px; height: 22px; }
+    .np-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .np-card-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-add-variant {
+      margin-top: var(--space-1);
+      padding: var(--space-2) 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      border-radius: var(--space-2);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-add-variant:hover {
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.35);
+      color: var(--accent-strong);
+    }
+
+    .btn-add-variant svg { width: 14px; height: 14px; }
+
+
+    /* Option hover actions */
+    .option-img-wrap { position: relative; }
+    .option-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: none;
+      gap: 4px;
+      z-index: 2;
+    }
+    .variant-thumb:hover .option-actions { display: flex; }
+    .option-action {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: rgba(7,7,20,0.75);
+      color: var(--text-disabled);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.1s, background 0.1s;
+      flex-shrink: 0;
+    }
+    .option-action:hover { color: var(--text-secondary); background: var(--border-subtle); }
+    .option-action.delete:hover { background: rgba(var(--danger-rgb),0.18); color: rgba(var(--danger-rgb),0.85); }
+    .option-action svg { width: 15px; height: 15px; }
+
+    /* Delete confirmation modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: var(--bg-modal);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px 22px;
+      width: 272px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .modal-btns { display: flex; gap: 8px; margin-top: 4px; }
+    .modal-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: var(--space-2);
+      border: 1px solid var(--border-default);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .modal-btn.cancel { background: var(--surface-2); color: var(--text-secondary); }
+    .modal-btn.cancel:hover { background: var(--surface-4); }
+    .modal-btn.confirm { background: rgba(var(--danger-rgb),0.14); border-color: rgba(var(--danger-rgb),0.35); color: rgba(var(--danger-rgb),0.9); }
+    .modal-btn.confirm:hover { background: rgba(var(--danger-rgb),0.26); }
+
+    /* Card editor blocks */
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      color: var(--text-secondary);
+      padding: var(--space-5) 0 var(--space-2);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    #opts-cards > .section-label:first-child,
+    #opts-cards2 > .section-label:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    #opts-cards > .card-block:last-child,
+    #opts-cards2 > .card-block:last-child {
+      padding-bottom: var(--space-6);
+    }
+
+    .card-block {
+      margin-bottom: var(--space-6);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .field-row.full { grid-template-columns: 1fr; }
+
+    /* Field-label — the ONE style for every compact field label across every
+       options panel. Covers two markup shapes that both
+       occur throughout the panels: a label stacked above its input inside
+       `.field-wrap` (the original card-field pattern), and a bare
+       `<label>` sitting directly in a `.field-row` next to a value readout
+       (every layer type's Opacity row, plus Text's Size/Line height/Letter
+       spacing) — the second shape had no rule at all before this, so it fell
+       back to the browser's default label size, reading much larger than
+       everything else. Token-based; only the size,
+       weight and tracking are shared — margins stay per-context below. */
+    .field-wrap label,
+    .field-row > label {
+      font-size: var(--field-label-size);
+      color: var(--text-disabled);
+      font-weight: var(--field-label-weight);
+      letter-spacing: var(--field-label-tracking);
+      text-transform: uppercase;
+    }
+
+    .field-wrap label {
+      display: block;
+      margin-bottom: 3px;
+      margin-top: 8px;
+    }
+
+    .field-wrap label:first-child { margin-top: 0; }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      appearance: none;
+      user-select: text;
+    }
+
+    select:hover, input[type="text"]:hover { border-color: transparent; }
+    select:focus, input[type="text"]:focus {
+      border-color: rgba(var(--accent-rgb), 0.45);
+      background: var(--surface-3);
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      padding-right: 26px;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+
+    /* ── Image filters ──
+       Preset row (pill buttons) + fine-tune sliders on every image layer's
+       panel. Sliders reuse .colour-angle-row/.colour-angle-val (defined in
+       css/colour-layer.css, loaded globally) so they match every other slider
+       row in the app; only the preset pills and their label need new rules. */
+    .filter-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 14px;
+    }
+    .filter-preset-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .filter-preset-btn:hover {
+      background: var(--surface-3);
+    }
+    .filter-preset-btn.active {
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--accent-strong);
+    }
+    .filter-duotone-row {
+      margin-bottom: 6px;
+    }
+    .filter-slider-label {
+      font-size: var(--field-label-size);
+      color: var(--text-disabled);
+      font-weight: var(--field-label-weight);
+      letter-spacing: var(--field-label-tracking);
+      text-transform: uppercase;
+      min-width: 62px;
+    }

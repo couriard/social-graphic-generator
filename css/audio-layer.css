@@ -1,0 +1,264 @@
+/* ── AUDIO LAYER ──
+   No visual presence on the canvas — the layer's <audio> element lives in a
+   hidden host outside #graphic (js/audio-layer.js), so it never paints
+   anything and never enters the PNG/GIF/video capture pipelines. This file
+   also defines a local `--cat-audio-rgb` categorical colour (rose), the same
+   pattern css/layers-panel.css uses for every other layer type, kept in this
+   file rather than css/tokens.css. See the header comment in js/audio-layer.js. */
+
+:root {
+  --cat-audio-rgb: 244, 114, 182; /* rose — distinct from static/html/colour/video/text */
+}
+
+.audio-layer-host { display: none; }
+.audio-layer-el { display: none; }
+
+/* ── Layer list badge / icon (mirrors layers-panel.css's per-type rules) ── */
+.layer-icon.icon-audio      { background: rgba(var(--cat-audio-rgb),0.14); color: rgba(var(--cat-audio-rgb),0.9); }
+.layer-menu-icon.icon-audio { background: rgba(var(--cat-audio-rgb),0.14); color: rgba(var(--cat-audio-rgb),0.9); }
+.badge-audio                 { background: rgba(var(--cat-audio-rgb),0.12); color: rgba(var(--cat-audio-rgb),0.9); }
+
+/* ── Own compact "Choose from template" row + save button ──
+   Reuses template-picker.css's .tmpl-dd-* classes for a visually identical
+   dropdown (js/audio-layer.js builds its own DOM rather than importing that
+   module — see the file header for why). */
+.audio-tmpl-row { margin-bottom: var(--space-2); }
+.audio-tmpl-save-btn {
+  width: 100%;
+  display: block;
+  margin-bottom: var(--space-4);
+  padding: 7px 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.audio-tmpl-save-btn:hover:not(:disabled) { border-color: rgba(var(--accent-rgb),0.45); color: var(--text-primary); }
+.audio-tmpl-save-btn.is-saved { border-color: rgba(var(--cat-audio-rgb),0.5); color: rgba(var(--cat-audio-rgb),0.95); background: rgba(var(--cat-audio-rgb),0.1); }
+.audio-tmpl-save-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Current track row ── */
+.audio-current-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  border-radius: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.audio-current-icon {
+  width: 30px; height: 30px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--cat-audio-rgb),0.14);
+  color: rgba(var(--cat-audio-rgb),0.9);
+}
+.audio-current-icon svg { width: 15px; height: 15px; }
+.audio-current-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.audio-current-name {
+  font-size: 11px; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.audio-current-sub {
+  font-size: 10px; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.audio-preview-btn, .audio-clear-btn {
+  border: none; background: none;
+  color: var(--text-muted);
+  cursor: pointer; padding: 4px; border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.audio-preview-btn:hover { color: rgba(var(--cat-audio-rgb),0.9); background: rgba(var(--cat-audio-rgb),0.1); }
+.audio-clear-btn:hover { color: var(--danger); }
+.audio-preview-btn svg, .audio-clear-btn svg { width: 14px; height: 14px; display: block; }
+
+/* ── Source tabs (mirrors .video-source-tabs) ── */
+.audio-source-tabs {
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--surface-3);
+  border-radius: var(--space-2);
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: var(--space-4);
+}
+.audio-tab-btn {
+  flex: 1;
+  padding: 5px 4px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.audio-tab-btn.active { background: var(--surface-3); color: var(--text-primary); }
+.audio-tab-panel { display: none; }
+.audio-tab-panel.active { display: block; }
+
+.audio-upload-zone {
+  border: 2px dashed rgba(255,255,255,0.12);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  margin-bottom: var(--space-3);
+}
+.audio-upload-zone:hover { border-color: rgba(var(--cat-audio-rgb),0.4); background: rgba(var(--cat-audio-rgb),0.04); }
+.audio-upload-zone svg { width: 26px; height: 26px; color: var(--text-muted); }
+.audio-upload-zone .vuz-title { font-size: 12px; color: var(--text-muted); }
+.audio-upload-zone .vuz-sub   { font-size: 10px; color: var(--text-disabled); }
+
+/* ── Jamendo search results (a vertical list — tracks read better as rows than
+   a thumbnail grid, unlike video). Reuses .video-search-row/.video-search-btn/
+   .video-status/.settings-pointer-notice from their owning stylesheets. ── */
+.audio-results {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.audio-results::-webkit-scrollbar { width: 4px; }
+.audio-results::-webkit-scrollbar-track { background: transparent; }
+.audio-results::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+.audio-result-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-3);
+  border-radius: var(--space-2);
+}
+.audio-result-play {
+  width: 26px; height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(var(--cat-audio-rgb),0.16);
+  color: rgba(var(--cat-audio-rgb),0.95);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.audio-result-play:hover { background: rgba(var(--cat-audio-rgb),0.26); }
+.audio-result-play svg { width: 12px; height: 12px; }
+.audio-result-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.audio-result-name {
+  font-size: 11px; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: block;
+}
+.audio-result-sub {
+  font-size: 10px; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: block;
+}
+.audio-result-pick {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--cat-audio-rgb),0.3);
+  background: rgba(var(--cat-audio-rgb),0.14);
+  color: rgba(var(--cat-audio-rgb),0.95);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.audio-result-pick:hover { background: rgba(var(--cat-audio-rgb),0.24); }
+
+/* ── Playback controls (volume / mute / loop) ── */
+.audio-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-3);
+}
+.audio-mute-btn {
+  width: 28px; height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.audio-mute-btn svg { width: 14px; height: 14px; }
+.audio-mute-btn.active { border-color: rgba(var(--warning-rgb),0.4); color: rgba(var(--warning-rgb),0.9); background: rgba(var(--warning-rgb),0.1); }
+
+.audio-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.16);
+  cursor: pointer;
+  outline: none;
+  accent-color: rgba(var(--cat-audio-rgb),0.9);
+}
+.audio-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.audio-volume::-moz-range-thumb {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.audio-volume-val {
+  width: 34px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.audio-loop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+}
+.audio-loop-toggle input { accent-color: rgba(var(--cat-audio-rgb),0.9); cursor: pointer; }
+
+.audio-note {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: var(--space-2);
+}
+
+/* ── Brand Manager Audio tab tile (css/brand-manager.css owns the sibling
+   .bm-thumb-fill/.bm-thumb-video rules this mirrors; kept here rather than
+   editing that file — see js/brand-manager.js's _audioTabHTML comment). ── */
+.bm-thumb-audio { display: flex; align-items: center; justify-content: center; }
+.bm-thumb-audio svg { width: 32px; height: 32px; stroke: rgba(var(--cat-audio-rgb),0.75); }

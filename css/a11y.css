@@ -1,0 +1,37 @@
+/* ── ACCESSIBILITY: FOCUS VISIBILITY ──
+   Global keyboard-focus ring for the app chrome, built from the accent
+   design token (css/tokens.css). Uses :focus-visible so mouse clicks don't
+   show a ring but keyboard/tab navigation always does.
+
+   Scoped to the app UI (buttons, links, inputs, panels) rather than to AI/
+   user HTML layer iframes, which render in sandboxed documents outside this
+   stylesheet's reach. */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+.layer-item:focus-visible,
+.variant-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Range inputs: the default outline sits awkwardly against the thin track,
+   so give them a slightly larger offset. */
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Icon-only circular/pill controls: keep the ring from clipping oddly. */
+.top-bar-btn-icon:focus-visible,
+.zoom-btn:focus-visible,
+.settings-close-btn:focus-visible,
+.settings-eye-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

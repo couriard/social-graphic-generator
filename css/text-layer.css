@@ -1,0 +1,316 @@
+/* ── TEXT LAYER ──
+   Canvas rendering + options-panel controls for the text layer type
+   (js/text-layer.js). Built entirely from the app-chrome design tokens
+   (css/tokens.css); no raw literals. The canvas element is a full-canvas flex
+   container whose alignment is set by the 9-point anchor grid. */
+
+/* Canvas element: full-canvas flex container + the text box it positions. */
+.text-layer {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.text-layer-box {
+  max-width: 100%;
+  word-break: break-word;
+}
+
+/* ── Options panel ── */
+
+/* Brand-style presets. */
+.text-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.text-preset-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+.text-preset-btn:hover {
+  background: var(--surface-4);
+  color: #fff;
+  border-color: rgba(var(--cat-text-rgb), 0.5);
+}
+
+/* Multi-line content input. */
+.text-content-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 60px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+.text-content-input:focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--surface-2);
+}
+
+/* Selects (font, weight, case). */
+.text-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.text-select:focus { outline: none; border-color: rgba(var(--accent-rgb), 0.5); }
+
+/* Two-column control layout (size|weight, line-height|letter-spacing). */
+.text-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: end;
+}
+/* Extra separation before the second two-col row (line height | letter
+   spacing), which follows the Position section rather than sitting right
+   under a related field — was a one-off inline style, now a token-based
+   class so it's consistent with the rest of the panel's spacing scale. */
+.text-two-col-spaced { margin-top: var(--space-5); }
+.text-mini-label {
+  display: block;
+  font-size: var(--field-label-size);
+  font-weight: var(--field-label-weight);
+  letter-spacing: var(--field-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-disabled);
+  margin-bottom: 3px;
+}
+.text-ctrl-val { font-size: 11px; color: var(--text-muted); }
+.text-range {
+  width: 100%;
+  accent-color: var(--accent-strong);
+  margin: 2px 0;
+}
+
+/* Colour swatches + free picker. */
+.text-colour-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.text-swatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.text-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, border-color 0.1s;
+}
+.text-swatch:hover { transform: scale(1.1); }
+.text-swatch.active { border-color: #fff; }
+
+/* Alignment segmented control. */
+.text-align-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+/* Sits directly under the text field instead of its own
+   section further down the panel, so it needs a little top space to read as
+   grouped-with-the-field-above rather than crowding the textarea. */
+.text-align-group-under-field { margin-top: var(--space-2); }
+.text-align-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.text-align-btn svg { width: 15px; height: 15px; }
+.text-align-btn:hover { background: var(--surface-4); color: #fff; }
+.text-align-btn.active {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: #fff;
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+/* 9-point anchor grid. */
+.text-anchor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 96px;
+  aspect-ratio: 3 / 2;
+}
+.text-anchor-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+.text-anchor-cell span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-circle);
+  background: var(--text-disabled);
+  transition: background 0.1s, transform 0.1s;
+}
+.text-anchor-cell:hover { background: var(--surface-3); }
+.text-anchor-cell:hover span { background: var(--text-secondary); }
+.text-anchor-cell.active {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.text-anchor-cell.active span { background: var(--accent); transform: scale(1.3); }
+
+.text-note {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--text-disabled);
+  margin-top: var(--space-2);
+}
+
+/* ── "Fonts on this computer" ──
+   Local Font Access API browse button, or the search + list shared by both
+   the real installed-font list and the curated availability-filtered
+   fallback. */
+.text-localfonts { margin-top: var(--space-1); }
+.text-localfonts-browse-btn,
+.text-localfonts-rebrowse-btn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+}
+.text-localfonts-browse-btn:hover:not(:disabled),
+.text-localfonts-rebrowse-btn:hover { background: rgba(var(--accent-rgb), 0.3); }
+.text-localfonts-browse-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.text-localfonts-rebrowse-btn { margin-top: var(--space-2); background: var(--surface-2); border-color: var(--border-default); font-weight: 500; }
+.text-localfonts-rebrowse-btn:hover { background: var(--surface-4); }
+
+.text-localfonts-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+}
+.text-localfonts-search:focus { outline: none; border-color: rgba(var(--accent-rgb), 0.5); }
+.text-localfonts-search::placeholder { color: var(--text-muted); }
+
+.text-localfonts-list {
+  max-height: 160px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  background: var(--surface-1);
+}
+.text-localfonts-item {
+  /* Without this, flexbox's default min-height:auto→0 (once overflow isn't
+     visible) lets the column shrink every button to fit max-height instead
+     of scrolling, squashing the whole list to near-zero-height rows. */
+  flex: none;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.text-localfonts-item:hover { background: var(--surface-3); }
+.text-localfonts-item.active {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+/* ── Animation section ──
+   Preset pills reuse .filter-preset-row/.filter-preset-btn (css/options-panel.css,
+   already global) and sliders reuse .colour-angle-row/.colour-angle-val
+   (css/colour-layer.css) — only the Loop checkbox + Preview button footer row
+   below is new, styled to match the rest of this panel's compact controls. */
+.text-anim-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.text-anim-loop-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+.text-anim-loop-label input[type="checkbox"] {
+  accent-color: var(--accent-strong);
+  cursor: pointer;
+}
+.text-anim-preview-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+  white-space: nowrap;
+}
+.text-anim-preview-btn:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.3); }
+.text-anim-preview-btn:disabled { opacity: 0.4; cursor: not-allowed; }

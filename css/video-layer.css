@@ -1,0 +1,396 @@
+    /* ── VIDEO LAYER ── */
+    #layerVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* Playback controls — outside #graphic so they don't export */
+    #videoControls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 100;
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+    #videoControls.visible { display: flex; }
+    #videoControls button {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: background 0.12s;
+    }
+    #videoControls button:hover { background: rgba(0,0,0,0.85); }
+    #videoControls button svg { width: 15px; height: 15px; }
+
+    /* Volume slider — sits beside the mute button, matching the dark pill UI */
+    .video-volume {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 72px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.28);
+      cursor: pointer;
+      outline: none;
+    }
+    .video-volume::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .video-volume::-moz-range-thumb {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Video options panel */
+    .video-source-tabs {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: var(--space-4);
+    }
+    .video-tab-btn {
+      flex: 1;
+      padding: 5px 4px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .video-tab-btn.active { background: var(--surface-3); color: var(--text-primary); }
+    .video-tab-panel { display: none; }
+    .video-tab-panel.active { display: block; }
+
+    .video-upload-zone {
+      border: 2px dashed rgba(255,255,255,0.12);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 32px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: var(--space-3);
+    }
+    .video-upload-zone:hover { border-color: rgba(var(--cat-video-rgb),0.4); background: rgba(var(--cat-video-rgb),0.04); }
+    .video-upload-zone svg { width: 28px; height: 28px; color: var(--text-muted); }
+    .video-upload-zone .vuz-title { font-size: 12px; color: var(--text-muted); }
+    .video-upload-zone .vuz-sub   { font-size: 10px; color: var(--text-disabled); }
+
+    .video-search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: var(--space-4);
+    }
+    .video-search-row input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+    }
+    .video-search-row input:focus { border-color: rgba(var(--cat-video-rgb),0.5); }
+    .video-search-btn {
+      background: rgba(var(--cat-video-rgb),0.18);
+      border: 1px solid rgba(var(--cat-video-rgb),0.3);
+      border-radius: var(--radius-md);
+      color: rgba(var(--cat-video-rgb),0.9);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: background 0.12s;
+      white-space: nowrap;
+    }
+    .video-search-btn:hover { background: rgba(var(--cat-video-rgb),0.28); }
+
+    .video-key-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      margin-bottom: var(--space-4);
+    }
+    .video-key-row svg { width: 13px; height: 13px; color: var(--text-muted); flex-shrink: 0; }
+    .video-key-row input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      outline: none;
+    }
+    .video-key-status { font-size: 10px; color: rgba(var(--cat-static-rgb),0.8); flex-shrink: 0; }
+
+    .video-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .video-results::-webkit-scrollbar { width: 4px; }
+    .video-results::-webkit-scrollbar-track { background: transparent; }
+    .video-results::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+    .video-result-thumb {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 16/9;
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      transition: border-color 0.12s;
+    }
+    .video-result-thumb:hover  { border-color: rgba(var(--cat-video-rgb),0.5); }
+    .video-result-thumb.active { border-color: rgba(var(--cat-video-rgb),0.9); }
+    .video-result-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vr-duration {
+      position: absolute; bottom: 4px; right: 5px;
+      font-size: 9px; font-weight: 700; color: #fff;
+      background: rgba(0,0,0,0.55); border-radius: 3px; padding: 1px 4px;
+    }
+    .video-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 0;
+      text-align: center;
+      grid-column: span 2;
+    }
+
+    .video-current-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .video-current-preview {
+      width: 60px; height: 34px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.3);
+    }
+    .video-current-preview video { width: 100%; height: 100%; object-fit: cover; }
+    .video-current-name {
+      flex: 1;
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .video-clear-btn {
+      border: none; background: none;
+      color: var(--text-muted);
+      cursor: pointer; padding: 2px; border-radius: 4px;
+    }
+    .video-clear-btn:hover { color: rgba(var(--cat-video-rgb),0.8); }
+    .video-clear-btn svg { width: 13px; height: 13px; display: block; }
+
+    /* ── Multi-clip playlist ──
+       Class-based (not #videoPlaylist) so this applies to every video layer's
+       playlist mount, not just the built-in one — an added video layer's is
+       #videoPlaylist-<layerId> , same element, own id. */
+    .video-playlist { margin-bottom: var(--space-4); }
+    .video-clip-list {
+      list-style: none; margin: 0 0 var(--space-3); padding: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .video-clip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+      transition: border-color 0.12s, background 0.12s, opacity 0.12s;
+    }
+    .video-clip.playing { border-color: rgba(var(--cat-video-rgb),0.7); }
+    .video-clip.dragging { opacity: 0.4; }
+    .video-clip.drop-target { border-color: rgba(var(--cat-video-rgb),0.9); background: rgba(var(--cat-video-rgb),0.06); }
+    .vc-handle {
+      flex-shrink: 0; cursor: grab; color: var(--text-disabled);
+      display: flex; align-items: center;
+    }
+    .vc-handle svg { width: 14px; height: 14px; }
+    .vc-thumb {
+      width: 52px; height: 30px; flex-shrink: 0;
+      border-radius: 4px; overflow: hidden; background: rgba(0,0,0,0.35);
+    }
+    .vc-thumb-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .vc-name {
+      font-size: 11px; color: var(--text-secondary);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .vc-time { font-size: 9.5px; color: var(--text-disabled); }
+    .vc-btn {
+      flex-shrink: 0; width: 26px; height: 26px;
+      border: none; background: none; border-radius: 5px;
+      color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.12s, color 0.12s;
+    }
+    .vc-btn svg { width: 14px; height: 14px; }
+    .vc-btn:hover { background: var(--surface-3); color: var(--text-primary); }
+    .vc-mute.active { color: rgba(var(--cat-video-rgb),0.95); }
+    .vc-remove:hover { color: #f87171; }
+
+    .video-transition-row {
+      padding: 10px; margin-bottom: var(--space-3);
+      background: var(--surface-1);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--space-2);
+    }
+    .video-transition-select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 12px; padding: 6px 8px; outline: none; cursor: pointer;
+    }
+    .video-transition-select:focus { border-color: rgba(var(--cat-video-rgb),0.5); }
+    .video-transition-duration {
+      display: flex; align-items: center; gap: 8px; margin-top: 8px;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .video-transition-duration input[type=range] {
+      flex: 1; accent-color: rgba(var(--cat-video-rgb),0.9);
+    }
+    .video-transition-duration .vtd-val { min-width: 30px; text-align: right; color: var(--text-secondary); }
+
+    /* ── Clip editor modal (trim + split) ── */
+    .clip-editor-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .clip-editor {
+      width: min(560px, 92vw);
+      background: var(--surface-1, #17171c);
+      border: 1px solid var(--surface-3, #2a2a33);
+      border-radius: var(--radius-lg, 12px);
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .clip-editor-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .ce-title { font-size: 14px; font-weight: 700; color: var(--text-primary, #fff); }
+    .ce-close {
+      border: none; background: none; color: var(--text-muted, #999);
+      cursor: pointer; padding: 4px; border-radius: 6px; display: flex;
+    }
+    .ce-close:hover { background: var(--surface-3, #2a2a33); color: var(--text-primary, #fff); }
+    .ce-close svg { width: 16px; height: 16px; }
+    /* A checkerboard (not flat black) so trimming/splitting an
+       alpha (transparent) clip shows honestly here — flat black would read as
+       "no video" or hide the alpha entirely, right where a designer most needs
+       to see it. Thumbnails elsewhere keep their deliberate flat dark backing
+       (they're small identification chips, not an editing surface); this is
+       the one preview big enough, and specific enough to one clip, that a
+       misleading black fill would actually mislead. */
+    .ce-preview {
+      width: 100%; aspect-ratio: 16/9;
+      background-color: #0c0c0f;
+      background-image:
+        linear-gradient(45deg, #2a2a30 25%, transparent 25%),
+        linear-gradient(-45deg, #2a2a30 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a2a30 75%),
+        linear-gradient(-45deg, transparent 75%, #2a2a30 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+    }
+    .ce-video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ce-readout {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--text-muted, #999); margin-bottom: 6px;
+    }
+    .ce-sel-len { color: rgba(var(--cat-video-rgb),0.95); font-weight: 600; }
+    .ce-strip {
+      position: relative; height: 44px;
+      background: var(--surface-2, #202028);
+      border-radius: 8px; margin-bottom: 16px;
+      cursor: pointer; touch-action: none;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 24px);
+    }
+    .ce-range {
+      position: absolute; top: 0; bottom: 0;
+      background: rgba(var(--cat-video-rgb),0.22);
+      border-top: 2px solid rgba(var(--cat-video-rgb),0.9);
+      border-bottom: 2px solid rgba(var(--cat-video-rgb),0.9);
+    }
+    .ce-handle {
+      position: absolute; top: -3px; bottom: -3px; width: 12px;
+      margin-left: -6px;
+      background: rgba(var(--cat-video-rgb),0.95);
+      border-radius: 4px; cursor: ew-resize; touch-action: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .ce-handle::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 2px; height: 16px; margin: -8px 0 0 -1px;
+      background: rgba(0,0,0,0.35); border-radius: 1px;
+    }
+    .ce-handle:focus { outline: 2px solid #fff; outline-offset: 1px; }
+    .ce-playhead {
+      position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+      background: #fff; pointer-events: none;
+    }
+    .ce-actions { display: flex; align-items: center; justify-content: space-between; }
+    .ce-actions-right { display: flex; gap: 8px; }
+    .ce-btn {
+      border: 1px solid var(--surface-3, #2a2a33);
+      background: var(--surface-2, #202028);
+      color: var(--text-secondary, #ccc);
+      font-size: 12px; font-weight: 600;
+      padding: 7px 12px; border-radius: var(--radius-md, 8px); cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .ce-btn:hover { background: var(--surface-3, #2a2a33); }
+    .ce-btn.primary {
+      background: rgba(var(--cat-video-rgb),0.9);
+      border-color: rgba(var(--cat-video-rgb),0.9);
+      color: #fff;
+    }
+    .ce-btn.primary:hover { background: rgba(var(--cat-video-rgb),1); }
+

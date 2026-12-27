@@ -1,0 +1,184 @@
+/* Saved-projects library modal (js/project-library.js), opened from the
+   top-bar Open button. Reuses .modal-overlay (css/options-panel.css) for the
+   backdrop; the panel follows the same header+scrollable-body shape as the
+   Settings panel (css/settings.css .settings-panel) rather than the small
+   centered .modal used for confirm dialogs, since this one holds a list. */
+
+/* .modal-overlay's shared base z-index (css/options-panel.css) is 1000. This
+   modal must always sit BELOW the generic confirm modal (#confirmModal,
+   currently elevated to 1150 in css/brand-manager.css), never tie with or
+   exceed it — opening a library item over unsaved work shows the confirm
+   dialog ON TOP of this one (the "you'll lose your changes" guard), and at an
+   equal or higher z-index this modal would paint over it and hide it
+   entirely. Pinned explicitly below the base 1000 so that stays true
+   regardless of what #confirmModal's own value is. */
+#projectLibraryModal { z-index: 999; }
+
+.pl-panel {
+  background: var(--bg-modal);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  width: 440px;
+  max-height: min(560px, 82vh);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.pl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.pl-header h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.pl-close-btn {
+  width: 26px; height: 26px;
+  border: none;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+  flex-shrink: 0;
+}
+.pl-close-btn:hover { background: var(--surface-4); color: #fff; }
+.pl-close-btn svg { width: 14px; height: 14px; }
+
+.pl-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pl-loading {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.pl-empty {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+.pl-empty-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.pl-empty-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ── One saved project ── */
+.pl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  padding: 2px;
+  transition: background 0.12s;
+}
+.pl-row:hover { background: var(--surface-2); }
+.pl-row.is-active { background: rgba(var(--accent-rgb), 0.1); }
+
+.pl-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.pl-row-info:focus-visible { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.5); }
+
+.pl-row-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-row.is-active .pl-row-name { color: #fff; }
+.pl-row-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pl-row-rename-input {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--surface-3);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  outline: none;
+  width: 100%;
+}
+
+.pl-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding-right: var(--space-2);
+}
+.pl-row-icon-btn {
+  width: 28px; height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.pl-row-icon-btn:hover { background: var(--surface-4); color: #fff; }
+.pl-row-icon-btn svg { width: 14px; height: 14px; }
+.pl-row-icon-btn-danger:hover { background: rgba(var(--danger-rgb), 0.16); color: rgba(var(--danger-rgb), 0.9); }
+
+/* ── Footer: external-file fallback, keeps the original path reachable ── */
+.pl-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-3) var(--space-4);
+  flex-shrink: 0;
+}
+.pl-open-file-btn {
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.pl-open-file-btn:hover { background: var(--surface-4); color: #fff; border-color: rgba(var(--accent-rgb), 0.35); }
+.pl-open-file-btn svg { width: 14px; height: 14px; }

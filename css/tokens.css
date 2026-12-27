@@ -1,0 +1,89 @@
+/* ── DESIGN TOKENS (app chrome only) ──
+   These custom properties style the app's own interface — panels, buttons,
+   layer list, canvas chrome, etc. They are separate from the brand-content
+   tokens in brands/<id>/brand.css (--brand-*), which style the graphic being
+   designed. Do not mix the two systems.
+
+   New UI should be built from these tokens; avoid new raw colour/spacing
+   literals in css/ once a suitable token exists here. */
+
+:root {
+  /* Semantic colour — base hue (accent blue) at full strength; compose
+     alpha variants with rgb(var(--accent-rgb) / <alpha>) at the call site,
+     or use one of the pre-mixed --accent-* shades below for the common cases. */
+  --accent-rgb: 14, 165, 233;
+  --accent: rgba(var(--accent-rgb), 1);
+  --accent-strong: rgba(var(--accent-rgb), 0.9);
+  --accent-solid-dark: #0369a1;   /* gradient stop, e.g. export button */
+  --accent-solid: #0ea5e9;        /* gradient stop */
+
+  --danger-rgb: 220, 38, 38;
+  --danger: rgba(var(--danger-rgb), 1);
+
+  --success-rgb: 34, 197, 94;
+  --success: rgba(var(--success-rgb), 1);
+
+  --warning-rgb: 251, 191, 36;
+  --warning: rgba(var(--warning-rgb), 1);
+
+  /* Categorical layer-type colours (distinguish layer types in the layer
+     list / add-menu — not semantic status colours, kept distinct from
+     danger/success/warning above even though a couple share a hue family). */
+  --cat-static-rgb: 52, 211, 153;   /* emerald — static/image layers */
+  --cat-html-rgb: 56, 189, 248;     /* sky — HTML/AI layers */
+  --cat-colour-rgb: 251, 191, 36;   /* amber — colour/gradient layers */
+  --cat-video-rgb: 248, 113, 113;   /* red — video layers */
+  --cat-text-rgb: 167, 139, 250;    /* violet — text layers */
+
+  /* Text scale — 4 tiers of white-opacity text on the dark chrome background. */
+  --text-primary: rgba(255, 255, 255, 0.9);
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-muted: rgba(255, 255, 255, 0.4);
+  --text-disabled: rgba(255, 255, 255, 0.22);
+
+  /* Surface / border — low-alpha whites used for panel fills, input fills,
+     hover states and dividers, plus the dark solid panel backgrounds. */
+  --surface-1: rgba(255, 255, 255, 0.03);
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --surface-4: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --bg-app: #0a0a1a;
+  --bg-topbar: #0c0c1a;
+  --bg-panel: #0f0f1e;
+  --bg-canvas: #070714;
+  --bg-menu: #1c1b33;
+  --bg-modal: #13122a;
+
+  /* Spacing — 8px-based scale. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Field-label — the ONE size/weight/tracking every compact field label uses
+     across every options panel (Size, Opacity, Line height, Letter spacing,
+     etc.). Panels were mixing this token-based style with
+     bare, unstyled <label> tags that fell back to the browser default size;
+     giving it a token means every panel now points at the same value. */
+  --field-label-size: 9px;
+  --field-label-weight: 600;
+  --field-label-tracking: 0.06em;
+
+  /* Radii — 4 tiers matching the dominant existing clusters (small controls,
+     buttons/inputs, panels/menus, modals). */
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  /* Fully-rounded (pills, dots) — kept as named tokens rather than px steps. */
+  --radius-pill: 20px;
+  --radius-circle: 50%;
+}
